@@ -94,24 +94,35 @@ impl Tokenizer {
         let (model, default_add_bos, default_ids) = match string(gguf, "tokenizer.ggml.model")? {
             "gpt2" => {
                 let pre = string(gguf, "tokenizer.ggml.pre")?;
-                let (pattern, ignore_merges, default_add_bos) = match pre {
-                    "qwen35" => (pretokenize::QWEN35, false, false),
-                    "qwen2" => (pretokenize::QWEN2, false, false),
-                    "llama3" | "llama-v3" | "llama-bpe" | "lfm2" | "falcon-h1" => {
-                        (pretokenize::LLAMA3, true, true)
+                // llama.cpp labels HF `Split(" ")` + `▁` Metaspace + BPE merges
+                // (e.g. Gemma-3 Indic checkpoints) as model="gpt2", pre="granite-embed-multi-311m".
+                if pre == "granite-embed-multi-311m" && gguf.get("tokenizer.ggml.merges").is_some()
+                {
+                    let mut spm = Spm::load_with_merges(gguf)?;
+                    if gguf.get("tokenizer.ggml.add_space_prefix").is_none() {
+                        spm.add_space_prefix = false;
                     }
-                    "dbrx" => (pretokenize::LLAMA3, false, false),
-                    "smollm" | "refact" => (pretokenize::SMOLLM, false, false),
-                    "gpt-2" | "exaone4" => (pretokenize::GPT2, false, false),
-                    "hunyuan-dense" => (pretokenize::HUNYUAN, false, false),
-                    _ => return Err(Error::Unsupported(format!("pre-tokenizer {pre:?}"))),
-                };
-                let model = Model::Bpe {
-                    vocab: Vocab::load(gguf)?,
-                    pattern,
-                    ignore_merges,
-                };
-                (model, default_add_bos, (None, None))
+                    (Model::Spm(spm), true, (None, None))
+                } else {
+                    let (pattern, ignore_merges, default_add_bos) = match pre {
+                        "qwen35" => (pretokenize::QWEN35, false, false),
+                        "qwen2" => (pretokenize::QWEN2, false, false),
+                        "llama3" | "llama-v3" | "llama-bpe" | "lfm2" | "falcon-h1" => {
+                            (pretokenize::LLAMA3, true, true)
+                        }
+                        "dbrx" => (pretokenize::LLAMA3, false, false),
+                        "smollm" | "refact" => (pretokenize::SMOLLM, false, false),
+                        "gpt-2" | "exaone4" => (pretokenize::GPT2, false, false),
+                        "hunyuan-dense" => (pretokenize::HUNYUAN, false, false),
+                        _ => return Err(Error::Unsupported(format!("pre-tokenizer {pre:?}"))),
+                    };
+                    let model = Model::Bpe {
+                        vocab: Vocab::load(gguf)?,
+                        pattern,
+                        ignore_merges,
+                    };
+                    (model, default_add_bos, (None, None))
+                }
             }
             // Files written before the ids were stored use these.
             "llama" => (Model::Spm(Spm::load(gguf)?), true, (Some(1), Some(2))),

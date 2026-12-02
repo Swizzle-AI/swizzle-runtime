@@ -653,3 +653,40 @@ fn mutated_tokenizer_metadata_errors_or_works() {
         }
     }
 }
+
+#[test]
+fn granite_embed_multi_spm_merges_without_space_prefix() {
+    let tokens = ["<unk>", "H", "i", "▁", "b", "Hi", "▁b"];
+    let types = [2i32, 1, 1, 1, 1, 1, 1];
+    let gguf = Gguf {
+        version: 3,
+        alignment: 32,
+        data_offset: 0,
+        metadata: vec![
+            ("tokenizer.ggml.model".into(), Value::String("gpt2".into())),
+            (
+                "tokenizer.ggml.pre".into(),
+                Value::String("granite-embed-multi-311m".into()),
+            ),
+            (
+                "tokenizer.ggml.tokens".into(),
+                Value::Array(tokens.iter().map(|&t| Value::String(t.into())).collect()),
+            ),
+            (
+                "tokenizer.ggml.token_type".into(),
+                Value::Array(types.iter().map(|&t| Value::I32(t)).collect()),
+            ),
+            (
+                "tokenizer.ggml.merges".into(),
+                Value::Array(vec![Value::String("H i".into()), Value::String("▁ b".into())]),
+            ),
+            ("tokenizer.ggml.bos_token_id".into(), Value::U32(0)),
+            ("tokenizer.ggml.eos_token_id".into(), Value::U32(0)),
+        ],
+        tensors: Vec::new(),
+    };
+    let tok = Tokenizer::from_gguf(&gguf).unwrap();
+    let ids = tok.encode("Hi b", false);
+    assert_eq!(ids, [0, 5, 6]);
+    assert_eq!(tok.decode(&ids[1..]), "Hi b");
+}
