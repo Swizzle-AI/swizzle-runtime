@@ -1,0 +1,86 @@
+{
+  "model": "Qwen3-0.6B-Q8_0.gguf",
+  "backend": "cuda",
+  "group_size": 4,
+  "max_tokens": 48,
+  "sequential_1slot": {
+    "summary": {
+      "total_prompts": 4,
+      "total_trajectories": 16,
+      "total_prompt_tokens": 252,
+      "total_cached_tokens": 0,
+      "prefix_cache_hit_ratio": 0.0,
+      "parallel_slots_used": 1,
+      "total_output_tokens": 768,
+      "wall_ms": 7245.858039,
+      "rollout_tokens_per_sec": 105.99158800328796
+    },
+    "verify_rerun": {
+      "valid": true,
+      "bit_exact": true,
+      "receipt_hash": "750a0fa38f2af8d9d2746cccab2f20344622ff6417492f063f4b69bb807d3967",
+      "model_blake3": "9be9143c23d8d0cded83d943e28ab2619b014390c33ca8f13238eedd3b5f8c9c",
+      "signed": false,
+      "public_key": null,
+      "rerun": true,
+      "first_difference": null,
+      "reasons": []
+    },
+    "metrics": {
+      "swizzle:rl_rollout_batches_total": 1.0,
+      "swizzle:rl_rollout_trajectories_total": 16.0,
+      "swizzle:rl_rollout_tokens_total": 768.0,
+      "swizzle:rl_rollout_seconds_total": 7.245858,
+      "swizzle:receipts_issued_total": 16.0,
+      "swizzle:receipts_verified_total": 1.0,
+      "swizzle:receipts_failed_total": 0.0,
+      "swizzle:rl_rollout_tokens_seconds": 105.99158857377553,
+      "swizzle:rl_prefix_cache_hit_ratio": 0.0
+    }
+  },
+  "parallel_convoy": {
+    "parallel_slots": 4,
+    "summary": {
+      "total_prompts": 4,
+      "total_trajectories": 16,
+      "total_prompt_tokens": 252,
+      "total_cached_tokens": 0,
+      "prefix_cache_hit_ratio": 0.0,
+      "parallel_slots_used": 4,
+      "total_output_tokens": 768,
+      "wall_ms": 8472.969013,
+      "rollout_tokens_per_sec": 90.6411906878999
+    },
+    "verify_rerun": {
+      "valid": true,
+      "bit_exact": true,
+      "receipt_hash": "750a0fa38f2af8d9d2746cccab2f20344622ff6417492f063f4b69bb807d3967",
+      "model_blake3": "9be9143c23d8d0cded83d943e28ab2619b014390c33ca8f13238eedd3b5f8c9c",
+      "signed": false,
+      "public_key": null,
+      "rerun": true,
+      "first_difference": null,
+      "reasons": []
+    },
+    "metrics": {
+      "swizzle:rl_rollout_batches_total": 1.0,
+      "swizzle:rl_rollout_trajectories_total": 16.0,
+      "swizzle:rl_rollout_tokens_total": 768.0,
+      "swizzle:rl_rollout_seconds_total": 8.472969,
+      "swizzle:receipts_issued_total": 16.0,
+      "swizzle:receipts_verified_total": 1.0,
+      "swizzle:receipts_failed_total": 0.0,
+      "swizzle:rl_rollout_tokens_seconds": 90.64119082696986,
+      "swizzle:rl_prefix_cache_hit_ratio": 0.0
+    }
+  },
+  "convoy_speedup": 0.8551734377740252,
+  "determinism_1slot_vs_parallel": {
+    "trajectories_compared": 16,
+    "total_tokens_compared": 768,
+    "token_mismatches": 0,
+    "trajectory_hash_mismatches": 0,
+    "max_logprob_abs_diff": 0.0,
+    "bit_exact_across_batch_sizes": true
+  }
+}

@@ -20,6 +20,15 @@ pub struct Stats {
     decode_us: AtomicU64,
     longest: AtomicU64,
     tasks: AtomicU64,
+    rl_rollout_batches: AtomicU64,
+    rl_rollout_trajectories: AtomicU64,
+    rl_rollout_prompt_tokens: AtomicU64,
+    rl_rollout_cached_tokens: AtomicU64,
+    rl_rollout_tokens: AtomicU64,
+    rl_rollout_us: AtomicU64,
+    receipts_issued: AtomicU64,
+    receipts_verified: AtomicU64,
+    receipts_failed: AtomicU64,
     slots: Mutex<Vec<Slot>>,
 }
 
@@ -115,6 +124,42 @@ impl Stats {
             .fetch_add(tokens as u64, Ordering::Relaxed);
     }
 
+    /// Records a completed RL / GRPO rollout batch.
+    pub fn record_rl_rollout(
+        &self,
+        trajectories: usize,
+        prompt_tokens: usize,
+        cached_tokens: usize,
+        tokens: usize,
+        elapsed: Duration,
+    ) {
+        self.rl_rollout_batches.fetch_add(1, Ordering::Relaxed);
+        self.rl_rollout_trajectories
+            .fetch_add(trajectories as u64, Ordering::Relaxed);
+        self.rl_rollout_prompt_tokens
+            .fetch_add(prompt_tokens as u64, Ordering::Relaxed);
+        self.rl_rollout_cached_tokens
+            .fetch_add(cached_tokens as u64, Ordering::Relaxed);
+        self.rl_rollout_tokens
+            .fetch_add(tokens as u64, Ordering::Relaxed);
+        self.rl_rollout_us
+            .fetch_add(elapsed.as_micros() as u64, Ordering::Relaxed);
+    }
+
+    /// Records a cryptographic receipt issued by the server.
+    pub fn record_receipt_issued(&self) {
+        self.receipts_issued.fetch_add(1, Ordering::Relaxed);
+    }
+
+    /// Records the outcome of a `/v1/receipts/verify` request.
+    pub fn record_receipt_verification(&self, passed: bool) {
+        if passed {
+            self.receipts_verified.fetch_add(1, Ordering::Relaxed);
+        } else {
+            self.receipts_failed.fetch_add(1, Ordering::Relaxed);
+        }
+    }
+
     /// The totals in Prometheus' text format, under llama-server's names and `swizzle:*` aliases.
     pub fn prometheus(&self, load: &Load) -> String {
         let get = |a: &AtomicU64| a.load(Ordering::Relaxed);
@@ -197,6 +242,93 @@ impl Stats {
                 }
             }
         }
+        let reqs = get(&self.requests);
+        let gen_total = get(&self.generated);
+        let avg_ttft_secs = if reqs > 0 {
+            secs(&self.prompt_us) / reqs as f64
+        } else {
+            0.0
+        };
+        let avg_tpot_secs = if gen_total > 0 {
+            secs(&self.decode_us) / gen_total as f64
+        } else {
+            0.0
+        };
+        let swizzle_counters = [
+            (
+                "rl_rollout_batches_total",
+                "Number of deterministic RL / GRPO rollout batches served",
+                get(&self.rl_rollout_batches) as f64,
+            ),
+            (
+                "rl_rollout_trajectories_total",
+                "Total RL rollout trajectories generated",
+                get(&self.rl_rollout_trajectories) as f64,
+            ),
+            (
+                "rl_rollout_tokens_total",
+                "Total RL rollout tokens generated",
+                get(&self.rl_rollout_tokens) as f64,
+            ),
+            (
+                "rl_rollout_seconds_total",
+                "Total wall-clock seconds spent in RL rollout batches",
+                secs(&self.rl_rollout_us),
+            ),
+            (
+                "receipts_issued_total",
+                "Total cryptographic execution receipts issued",
+                get(&self.receipts_issued) as f64,
+            ),
+            (
+                "receipts_verified_total",
+                "Total receipt verifications passed via /v1/receipts/verify",
+                get(&self.receipts_verified) as f64,
+            ),
+            (
+                "receipts_failed_total",
+                "Total receipt verifications failed via /v1/receipts/verify",
+                get(&self.receipts_failed) as f64,
+            ),
+        ];
+        let rl_prompt = get(&self.rl_rollout_prompt_tokens);
+        let rl_prefix_hit_ratio = if rl_prompt > 0 {
+            get(&self.rl_rollout_cached_tokens) as f64 / rl_prompt as f64
+        } else {
+            0.0
+        };
+        let swizzle_gauges = [
+            (
+                "rl_rollout_tokens_seconds",
+                "Average RL rollout throughput in tokens/s",
+                rate(&self.rl_rollout_tokens, &self.rl_rollout_us),
+            ),
+            (
+                "rl_prefix_cache_hit_ratio",
+                "Fraction of RL rollout prompt tokens served from Warm Start prefix cache",
+                rl_prefix_hit_ratio,
+            ),
+            (
+                "ttft_seconds_avg",
+                "Average time-to-first-token (prefill) latency in seconds",
+                avg_ttft_secs,
+            ),
+            (
+                "tpot_seconds_avg",
+                "Average time-per-output-token (decode) latency in seconds",
+                avg_tpot_secs,
+            ),
+        ];
+        for (kind, items) in [
+            ("counter", &swizzle_counters[..]),
+            ("gauge", &swizzle_gauges[..]),
+        ] {
+            for (name, help, value) in items {
+                let _ = writeln!(out, "# HELP swizzle:{name} {help}");
+                let _ = writeln!(out, "# TYPE swizzle:{name} {kind}");
+                let _ = writeln!(out, "swizzle:{name} {value}");
+            }
+        }
         out
     }
 }
@@ -227,6 +359,10 @@ mod tests {
             },
         );
         stats.record_prediction_seed(42);
+        stats.record_rl_rollout(4, 400, 300, 200, Duration::from_millis(500));
+        stats.record_receipt_issued();
+        stats.record_receipt_verification(true);
+        stats.record_receipt_verification(false);
         let text = stats.prometheus(&Load {
             processing: 0,
             deferred: 3,
@@ -243,6 +379,17 @@ mod tests {
             "llamacpp:requests_deferred 3\n",
             "swizzle:requests_total 1\n",
             "swizzle:prediction_seed_tokens_total 42\n",
+            "swizzle:rl_rollout_batches_total 1\n",
+            "swizzle:rl_rollout_trajectories_total 4\n",
+            "swizzle:rl_rollout_tokens_total 200\n",
+            "swizzle:rl_rollout_seconds_total 0.5\n",
+            "swizzle:rl_rollout_tokens_seconds 400\n",
+            "swizzle:rl_prefix_cache_hit_ratio 0.75\n",
+            "swizzle:receipts_issued_total 1\n",
+            "swizzle:receipts_verified_total 1\n",
+            "swizzle:receipts_failed_total 1\n",
+            "swizzle:ttft_seconds_avg 0.5\n",
+            "swizzle:tpot_seconds_avg 0.02\n",
             "# TYPE llamacpp:requests_processing gauge\n",
             "# TYPE swizzle:requests_processing gauge\n",
         ] {

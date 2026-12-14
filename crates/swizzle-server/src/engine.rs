@@ -311,6 +311,34 @@ impl<'a> Engine<'a> {
         ids.len()
     }
 
+    /// Records a completed RL / GRPO rollout batch in Prometheus metrics.
+    pub(crate) fn record_rl_rollout(
+        &self,
+        trajectories: usize,
+        prompt_tokens: usize,
+        cached_tokens: usize,
+        tokens: usize,
+        elapsed: std::time::Duration,
+    ) {
+        self.stats.record_rl_rollout(
+            trajectories,
+            prompt_tokens,
+            cached_tokens,
+            tokens,
+            elapsed,
+        );
+    }
+
+    /// Records a cryptographic receipt issued by the server.
+    pub(crate) fn record_receipt_issued(&self) {
+        self.stats.record_receipt_issued();
+    }
+
+    /// Records a `/v1/receipts/verify` verification result.
+    pub(crate) fn record_receipt_verification(&self, passed: bool) {
+        self.stats.record_receipt_verification(passed);
+    }
+
     fn lock_free(&self) -> MutexGuard<'_, Vec<(usize, Box<dyn Backend + 'a>)>> {
         self.free.lock().unwrap_or_else(PoisonError::into_inner)
     }
@@ -724,7 +752,7 @@ impl Engine<'_> {
         s
     }
 
-    fn encode(&self, text: &str) -> Vec<u32> {
+    pub(crate) fn encode(&self, text: &str) -> Vec<u32> {
         let mut ids = self.tokenizer.encode(text, true);
         // Templates that write BOS themselves would otherwise get two.
         if ids.len() > 1 && ids[0] == ids[1] && Some(ids[0]) == self.tokenizer.bos() {

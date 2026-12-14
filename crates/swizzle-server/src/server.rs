@@ -16,7 +16,7 @@ use crate::engine::{Completion, Engine, Prompt, Request, RequestError};
 use crate::http::{self, Head, ReadError, Status};
 use crate::text::Split;
 use crate::Logprobs;
-use crate::{llama, logprobs, ollama, receipt};
+use crate::{llama, logprobs, ollama, receipt, rl};
 
 /// Time a client has to send its whole request.
 const READ_TIMEOUT: Duration = Duration::from_secs(30);
@@ -225,6 +225,15 @@ fn route(engine: &Engine, head: &Head, body: &[u8], out: &mut impl Write) -> Res
         "/prefill" => {
             expect(head, "POST")?;
             prefill(engine, parse(head, body)?, out)
+        }
+        "/rl/rollout" => {
+            expect(head, "POST")?;
+            let trace = TraceContext::from_head(head);
+            rl::handle_rollout(engine, parse(head, body)?, &trace, out)
+        }
+        "/receipts/verify" => {
+            expect(head, "POST")?;
+            rl::handle_verify_receipt(engine, body, out)
         }
         "/embeddings" | "/rerank" | "/reranking" => Err(ApiError::invalid(format!(
             "{} generates text; serve an embedding or ranking model for {}",
@@ -618,6 +627,7 @@ fn add_receipt(
             h.finalize().to_hex().to_string()
         });
     body["receipt"] = serde_json::from_str(&text).expect("a receipt parses");
+    engine.record_receipt_issued();
     Ok((Some(hash), audit))
 }
 

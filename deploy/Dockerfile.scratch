@@ -1,0 +1,19 @@
+# Minimal production container for Swizzle Runtime (`swizzle-rt`)
+# Zero Python, dynamic CUDA/Vulkan loading, <15 MB final image for Indian & enterprise VPCs.
+#
+# Build:
+#   docker build -f deploy/Dockerfile.scratch -t swizzle-rt:latest .
+# Run:
+#   docker run --rm -p 8080:8080 -v /models:/models:ro swizzle-rt:latest \
+#     serve /models/model.gguf --host 0.0.0.0 --port 8080
+
+FROM rust:1.91-bookworm AS builder
+WORKDIR /src
+COPY . .
+RUN cargo build --release --locked -p swizzle-cli --bin swizzle-rt
+
+FROM gcr.io/distroless/cc-debian12:nonroot
+COPY --from=builder /src/target/release/swizzle-rt /usr/local/bin/swizzle-rt
+EXPOSE 8080
+ENTRYPOINT ["/usr/local/bin/swizzle-rt"]
+CMD ["serve", "--host", "0.0.0.0", "--port", "8080"]
