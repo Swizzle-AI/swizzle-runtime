@@ -1,0 +1,436 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="3460" height="2320" viewBox="0 0 3460 2320">
+  <defs>
+    <marker id="arrow_06120D" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#06120D" />
+    </marker>
+    <marker id="arrow_D64520" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#D64520" />
+    </marker>
+    <marker id="arrow_486C00" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#486C00" />
+    </marker>
+    <marker id="arrow_12764A" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#12764A" />
+    </marker>
+    <marker id="arrow_4D5B51" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#4D5B51" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="3460" height="2320" fill="#F8FAF7" />
+  <rect x="30.0" y="24.0" width="3400.0" height="144.0" fill="#06120D" stroke="#112A1E" stroke-width="2" rx="6" ry="6" />
+  <rect x="56.0" y="48.0" width="92.0" height="92.0" fill="#112A1E" stroke="#C9FF3B" stroke-width="1.5" rx="6" ry="6" />
+  <rect x="66.0" y="58.0" width="14.0" height="14.0" fill="#1B3B2B" stroke="transparent" stroke-width="0" />
+  <rect x="85.0" y="58.0" width="14.0" height="14.0" fill="#C9FF3B" stroke="transparent" stroke-width="0" />
+  <rect x="104.0" y="58.0" width="14.0" height="14.0" fill="#1B3B2B" stroke="transparent" stroke-width="0" />
+  <rect x="123.0" y="58.0" width="14.0" height="14.0" fill="#1B3B2B" stroke="transparent" stroke-width="0" />
+  <rect x="66.0" y="77.0" width="14.0" height="14.0" fill="#1B3B2B" stroke="transparent" stroke-width="0" />
+  <rect x="85.0" y="77.0" width="14.0" height="14.0" fill="#1B3B2B" stroke="transparent" stroke-width="0" />
+  <rect x="104.0" y="77.0" width="14.0" height="14.0" fill="#1B3B2B" stroke="transparent" stroke-width="0" />
+  <rect x="123.0" y="77.0" width="14.0" height="14.0" fill="#C9FF3B" stroke="transparent" stroke-width="0" />
+  <rect x="66.0" y="96.0" width="14.0" height="14.0" fill="#C9FF3B" stroke="transparent" stroke-width="0" />
+  <rect x="85.0" y="96.0" width="14.0" height="14.0" fill="#1B3B2B" stroke="transparent" stroke-width="0" />
+  <rect x="104.0" y="96.0" width="14.0" height="14.0" fill="#1B3B2B" stroke="transparent" stroke-width="0" />
+  <rect x="123.0" y="96.0" width="14.0" height="14.0" fill="#1B3B2B" stroke="transparent" stroke-width="0" />
+  <rect x="66.0" y="115.0" width="14.0" height="14.0" fill="#1B3B2B" stroke="transparent" stroke-width="0" />
+  <rect x="85.0" y="115.0" width="14.0" height="14.0" fill="#1B3B2B" stroke="transparent" stroke-width="0" />
+  <rect x="104.0" y="115.0" width="14.0" height="14.0" fill="#C9FF3B" stroke="transparent" stroke-width="0" />
+  <rect x="123.0" y="115.0" width="14.0" height="14.0" fill="#1B3B2B" stroke="transparent" stroke-width="0" />
+  <text x="172.0" y="65.9" fill="#C9FF3B" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="700" text-anchor="start">SWIZZLE RUNTIME (swizzle-rt) — ENTERPRISE TECHNICAL ARCHITECTURE</text>
+  <text x="172.0" y="94.9" fill="#F3F5F0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="500" text-anchor="start">Standalone Pure-Rust, AVX2/FMA, CUDA Driver API &amp; Vulkan 1.3 Inference Engine  |  10 Crates  •  10 Model Families  •  36 GGUF Tensor Formats  •  Zero llama.cpp / cudart / Vulkan SDK</text>
+  <text x="172.0" y="123.0" fill="#D7F4A2" font-family="'Cascadia Mono', 'Consolas', monospace" font-size="12" font-weight="500" text-anchor="start">Source: Swizzle_Runtime_Technical_Report.tex (SWZ-TR-2026-01, v0.1.0)  •  github.com/Swizzle-AI/swizzle-runtime  •  Cargo edition 2021, rustc 1.91, thin LTO, codegen-units=1</text>
+  <rect x="1980.0" y="40.0" width="1426.0" height="112.0" fill="#112A1E" stroke="#C9FF3B" stroke-width="2" rx="6" ry="6" />
+  <text x="2000.0" y="60.9" fill="#C9FF3B" font-family="'Cascadia Mono', 'Consolas', monospace" font-size="14" font-weight="700" text-anchor="start">INVARIANT 1 — SWIZZLE BATCH-INVARIANCE &amp; BIT-IDENTITY CONTRACT</text>
+  <text x="2000.0" y="85.5" fill="#F3F5F0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">Every quantized GEMV, MMA GEMV, AVX2 tile kernel, chunked attention kernel &amp; recurrent mixer executes in an IDENTICAL parenthesization &amp; IEEE-754 rounding order:</text>
+  <text x="2000.0" y="102.4" fill="#F3F5F0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">• f(x_1..x_t) logits are BIT-FOR-BIT IDENTICAL for N=1 (dp4a) vs N=16 (mma.sync), CPU vs GPU MoE experts (Q8K), and across RAD-1, Shortlist, Warm Start, Zero Wait, Torque &amp; Convoy.</text>
+  <text x="2000.0" y="119.2" fill="#F3F5F0" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">• Roofline Law (fit.rs): T_decode_max = (eta * BW_mem) / (B_weights + B_KV(L_ctx))   [GPU eta: 0.55–0.85, CPU eta: 0.45–0.75, HEADROOM: 1 GiB]</text>
+  <rect x="30.0" y="198.0" width="3400.0" height="270.0" fill="#F3F5F0" stroke="#B8C7BD" stroke-width="1.5" rx="6" ry="6" stroke-dasharray="8,5" />
+  <rect x="44.0" y="185.0" width="628.8" height="26.0" fill="#06120D" stroke="#112A1E" stroke-width="1" rx="6" ry="6" />
+  <text x="54.0" y="200.0" fill="#C9FF3B" font-family="'Cascadia Mono', 'Consolas', monospace" font-size="12" font-weight="700" text-anchor="start">TIER 1 — CLI, HTTP SERVING, GRAMMAR CONSTRAINTS &amp; CRYPTOGRAPHIC RECEIPTS</text>
+  <rect x="54.0" y="226.0" width="800.0" height="224.0" fill="#FFFFFF" stroke="#06120D" stroke-width="1.6" rx="6" ry="6" />
+  <rect x="54.0" y="226.0" width="800.0" height="34.0" fill="#06120D" stroke="#06120D" stroke-width="1.2" />
+  <text x="66.0" y="247.7" fill="#C9FF3B" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" text-anchor="start">swizzle-cli  (Binary: swizzle-rt)</text>
+  <rect x="54.0" y="260.0" width="5.0" height="190.0" fill="#C9FF3B" stroke="transparent" stroke-width="0" />
+  <text x="68.0" y="279.0" fill="#4D5B51" font-family="'Cascadia Mono', 'Consolas', monospace" font-size="12" font-weight="500" text-anchor="start">crates/swizzle-cli/src/{main,chat,bench,compare,fit,doctor,quantize,ahead,tech}.rs</text>
+  <text x="68.0" y="302.0" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Commands: run | chat | serve | bench --compare | fit | doctor | quantize | pull</text>
+  <text x="68.0" y="319.1" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• ZERO WAIT (ahead.rs): Condvar background thread prefills live terminal keystrokes</text>
+  <text x="68.0" y="336.3" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  into Warm Start cache (Typing::line -&gt; d.version += 1 -&gt; engine.warm()) before Enter</text>
+  <text x="68.0" y="353.4" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Hardware Doctor (doctor.rs): probes RAM GB/s, AVX2/FMA/F16C, CUDA/Vulkan, redacts ~</text>
+  <text x="68.0" y="370.6" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Roofline Planner (fit.rs): predicts exact tok/s from Weights::of (dense + active MoE)</text>
+  <text x="68.0" y="387.8" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Quantizer (quantize.rs): F32/F16/BF16/Q8_0 -&gt; Q4_0/Q8_0/Q4_K_M/Q5_K_M/Q6_K</text>
+  <text x="68.0" y="404.9" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• --off flags (tech.rs): rad-1 | warm-start | zero-wait | shortlist | torque | convoy</text>
+  <rect x="880.0" y="226.0" width="820.0" height="224.0" fill="#FFFFFF" stroke="#06120D" stroke-width="1.6" rx="6" ry="6" />
+  <rect x="880.0" y="226.0" width="820.0" height="34.0" fill="#112A1E" stroke="#06120D" stroke-width="1.2" />
+  <text x="892.0" y="247.7" fill="#C9FF3B" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" text-anchor="start">swizzle-server  (Engine &amp; OpenAI / Ollama HTTP API)</text>
+  <rect x="880.0" y="260.0" width="5.0" height="190.0" fill="#486C00" stroke="transparent" stroke-width="0" />
+  <text x="894.0" y="279.0" fill="#4D5B51" font-family="'Cascadia Mono', 'Consolas', monospace" font-size="12" font-weight="500" text-anchor="start">crates/swizzle-server/src/{engine,http,api,ollama,constrained,tool_calls}.rs</text>
+  <text x="894.0" y="302.0" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Endpoints: OpenAI (/v1/chat/completions) &amp; Ollama (/api/chat) streaming SSE</text>
+  <text x="894.0" y="319.1" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• ToolSplitter (tool_calls.rs): zero-latency text streaming while holding back partial</text>
+  <text x="894.0" y="336.3" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  openers (&lt;tool_call&gt;, &lt;|tool_call_start|&gt;, [TOOL_CALLS], &lt;|python_tag|&gt;, root JSON)</text>
+  <text x="894.0" y="353.4" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Parses 5 tool-call dialects: Qwen3.5/LFM3 XML, Qwen3/Hermes JSON, LFM2, Mistral, Llama3</text>
+  <text x="894.0" y="370.6" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Constrained&lt;'g&gt; (constrained.rs): implements Policy&lt;M&gt; directly for RAD-1</text>
+  <text x="894.0" y="387.8" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  verification — advances/resets Matcher seamlessly on draft accept/reject</text>
+  <text x="894.0" y="404.9" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Routes small sampling.top() (greedy / top_k) directly into Shortlist head</text>
+  <rect x="1726.0" y="226.0" width="820.0" height="224.0" fill="#FFFFFF" stroke="#06120D" stroke-width="1.6" rx="6" ry="6" />
+  <rect x="1726.0" y="226.0" width="820.0" height="34.0" fill="#112A1E" stroke="#06120D" stroke-width="1.2" />
+  <text x="1738.0" y="247.7" fill="#C9FF3B" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" text-anchor="start">swizzle-grammar  (Lazy Stack-Cut Byte DFA)</text>
+  <rect x="1726.0" y="260.0" width="5.0" height="190.0" fill="#12764A" stroke="transparent" stroke-width="0" />
+  <text x="1740.0" y="279.0" fill="#4D5B51" font-family="'Cascadia Mono', 'Consolas', monospace" font-size="12" font-weight="500" text-anchor="start">crates/swizzle-grammar/src/{gbnf,schema,program,dfa,matcher,vocab}.rs</text>
+  <text x="1740.0" y="302.0" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Compiles GBNF grammars &amp; JSON Schemas into a lazy byte-stack DFA (us latency)</text>
+  <text x="1740.0" y="319.1" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Vocabulary Byte Trie (vocab.rs): compiles all V token byte pieces once so shared</text>
+  <text x="1740.0" y="336.3" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  byte prefixes across 151,936+ tokens are stepped only once per decode position</text>
+  <text x="1740.0" y="353.4" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Interned Parse-Stack DFA (dfa.rs): interns stack frames (u32, u32) &amp; sorted stack</text>
+  <text x="1740.0" y="370.6" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  sets into DFA state IDs with lazy next[state * 256 + byte] transition table</text>
+  <text x="1740.0" y="387.8" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Context-Independent Stack Cuts (Dfa::cut): replaces deep frames below top frame with</text>
+  <text x="1740.0" y="404.9" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  CONTEXT = u32::MAX - 1; caches Partial { mask, open } -&gt; 100% RAD-1 bit-exact</text>
+  <rect x="2572.0" y="226.0" width="834.0" height="224.0" fill="#ECF7D0" stroke="#06120D" stroke-width="1.6" rx="6" ry="6" />
+  <rect x="2572.0" y="226.0" width="834.0" height="34.0" fill="#06120D" stroke="#06120D" stroke-width="1.2" />
+  <text x="2584.0" y="247.7" fill="#C9FF3B" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" text-anchor="start">Cryptographic Execution Receipts  (Verifiable Determinism)</text>
+  <rect x="2572.0" y="260.0" width="5.0" height="190.0" fill="#486C00" stroke="transparent" stroke-width="0" />
+  <text x="2586.0" y="279.0" fill="#4D5B51" font-family="'Cascadia Mono', 'Consolas', monospace" font-size="12" font-weight="500" text-anchor="start">crates/swizzle-server/src/receipt/mod.rs  |  FORMAT = 1</text>
+  <text x="2586.0" y="302.0" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Exact mathematical function of 5 immutable coordinates:</text>
+  <text x="2586.0" y="319.1" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  (1) GGUF model bytes, (2) build stamp, (3) device class, (4) prompt IDs, (5) seed/cfg</text>
+  <text x="2586.0" y="336.3" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Canonical JSON Receipt embeds full BLAKE3 cryptographic hash (blake3_hex) of GGUF</text>
+  <text x="2586.0" y="353.4" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Optional Ed25519 digital signature via receipt.sign(key)</text>
+  <text x="2586.0" y="370.6" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Offline Verification: swizzle-rt run --receipt out.json  /  swizzle-rt verify out.json</text>
+  <text x="2586.0" y="387.8" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Re-executes prompt &amp; asserts every emitted token ID matches bit-for-bit</text>
+  <text x="2586.0" y="404.9" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Guarantees auditability across RAD-1, Shortlist, Warm Start, Torque &amp; Convoy</text>
+  <rect x="30.0" y="504.0" width="3400.0" height="380.0" fill="#EFF4EC" stroke="#B8C7BD" stroke-width="1.5" rx="6" ry="6" stroke-dasharray="8,5" />
+  <rect x="44.0" y="491.0" width="822.0" height="26.0" fill="#06120D" stroke="#112A1E" stroke-width="1" rx="6" ry="6" />
+  <text x="54.0" y="506.0" fill="#C9FF3B" font-family="'Cascadia Mono', 'Consolas', monospace" font-size="12" font-weight="700" text-anchor="start">TIER 2 — SIX SPEED TECHNOLOGIES (EXECUTION ORCHESTRATION, SPECULATION, CACHING &amp; EXACT PRUNING)</text>
+  <rect x="54.0" y="532.0" width="620.0" height="334.0" fill="#FFFFFF" stroke="#06120D" stroke-width="1.6" rx="6" ry="6" />
+  <rect x="54.0" y="532.0" width="620.0" height="34.0" fill="#486C00" stroke="#06120D" stroke-width="1.2" />
+  <text x="66.0" y="553.7" fill="#FFFFFF" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" text-anchor="start">CONVOY  —  Multi-Sequence Pass Coordinator</text>
+  <rect x="54.0" y="566.0" width="5.0" height="300.0" fill="#486C00" stroke="transparent" stroke-width="0" />
+  <text x="68.0" y="585.0" fill="#4D5B51" font-family="'Cascadia Mono', 'Consolas', monospace" font-size="12" font-weight="500" text-anchor="start">crates/swizzle-models/src/convoy.rs</text>
+  <text x="68.0" y="608.0" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• RAII Seat&lt;'c&gt; handles: convoy.seat() increments q.seats;</text>
+  <text x="68.0" y="625.1" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  Drop calls convoy.leave() &amp; wakes waiting threads immediately</text>
+  <text x="68.0" y="642.3" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Bounded Gathering Window: GATHER = 5 ms</text>
+  <text x="68.0" y="659.4" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  Gathers jobs in q.waiting until q.waiting.len() == q.seats</text>
+  <text x="68.0" y="676.6" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  OR oldest job hits 5 ms -&gt; runs 1 shared weight pass</text>
+  <text x="68.0" y="693.8" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Cooperative GPU Handoff: seat.away(|| { tcp_write / sse })</text>
+  <text x="68.0" y="710.9" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  temporarily decrements q.seats &amp; sets q.holder = None so</text>
+  <text x="68.0" y="728.1" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  slow TCP clients NEVER stall active GPU sequences</text>
+  <text x="68.0" y="745.2" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Panic Isolation: panic::catch_unwind marks in-flight q.done</text>
+  <text x="68.0" y="762.4" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  as None, wakes all Condvar waiters cleanly, then resumes</text>
+  <rect x="698.0" y="532.0" width="670.0" height="334.0" fill="#FFFFFF" stroke="#06120D" stroke-width="1.6" rx="6" ry="6" />
+  <rect x="698.0" y="532.0" width="670.0" height="34.0" fill="#486C00" stroke="#06120D" stroke-width="1.2" />
+  <text x="710.0" y="553.7" fill="#FFFFFF" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" text-anchor="start">WARM START  —  2-Tier Prefix Cache &amp; Grid Marks</text>
+  <rect x="698.0" y="566.0" width="5.0" height="300.0" fill="#C9FF3B" stroke="transparent" stroke-width="0" />
+  <text x="712.0" y="585.0" fill="#4D5B51" font-family="'Cascadia Mono', 'Consolas', monospace" font-size="12" font-weight="500" text-anchor="start">crates/swizzle-models/src/warm/{mod.rs, disk.rs}</text>
+  <text x="712.0" y="608.0" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Budgets: WARM_MEMORY = 1 GiB (RAM) + WARM_DISK = 2 GiB</text>
+  <text x="712.0" y="625.1" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Atomic .kwarm Disk Persistence (disk.rs): magic KNWARM\0\0,</text>
+  <text x="712.0" y="642.3" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  64-bit hash(model_id, tokens), write .kwarm-tmp -&gt; rename;</text>
+  <text x="712.0" y="659.4" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  auto-prunes strict prefix entries via meta.covers(&amp;f.meta)</text>
+  <text x="712.0" y="676.6" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Adaptive Recurrent Grid Marks (GRID = 256 .. MAX_GRID = 8192):</text>
+  <text x="712.0" y="693.8" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  runner.mark(&amp;mut state) at grid multiples + divergence branch</text>
+  <text x="712.0" y="710.9" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• CUDA Batch-Parity Alignment: Warm::aligned(PREFILL_GRID=32)</text>
+  <text x="712.0" y="728.1" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  keeps warm prefill bit-identical to cold prefill</text>
+  <text x="712.0" y="745.2" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Self-Calibrating Admission Gate (worth_keeping):</text>
+  <text x="712.0" y="762.4" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  L_tokens * r_prefill &gt;= 2.0 * B_state * r_restore</text>
+  <rect x="1392.0" y="532.0" width="810.0" height="334.0" fill="#ECF7D0" stroke="#06120D" stroke-width="1.6" rx="6" ry="6" />
+  <rect x="1392.0" y="532.0" width="810.0" height="34.0" fill="#06120D" stroke="#06120D" stroke-width="1.2" />
+  <text x="1404.0" y="553.7" fill="#C9FF3B" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" text-anchor="start">RAD-1  —  Lossless Ensemble Speculative Decoding (Theorem 10.1)</text>
+  <rect x="1392.0" y="566.0" width="5.0" height="300.0" fill="#C9FF3B" stroke="transparent" stroke-width="0" />
+  <text x="1406.0" y="585.0" fill="#4D5B51" font-family="'Cascadia Mono', 'Consolas', monospace" font-size="12" font-weight="500" text-anchor="start">crates/swizzle-models/src/speculative/{mod,ensemble,lookup,session,mtp}.rs</text>
+  <text x="1406.0" y="608.0" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• 3 Zero-Training Drafters Merged into Prefix-Weighted Token Tree:</text>
+  <text x="1406.0" y="625.1" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  1) Lookup: backward context n-gram scan (g in [2..4]), sub-us, 0 B extra RAM</text>
+  <text x="1406.0" y="642.3" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  2) SessionIndex SAM: 262,144-tok online Suffix Automaton (~100 B/tok, FxHasher</text>
+  <text x="1406.0" y="659.4" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">     0x517cc1b727220a95, O(1) amort. append, RECENCY_DEPTH=64, min_match=3)</text>
+  <text x="1406.0" y="676.6" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  3) MtpDrafter: native GGUF MTP block (depth=2, draft_vocab=32,768)</text>
+  <text x="1406.0" y="693.8" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Counterfactual EMA Scoring (RATE=0.2): s_i &lt;- s_i + 0.2*(hits_i - s_i) against</text>
+  <text x="1406.0" y="710.9" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  ACTUAL output tokens even if branch lost; p_hat = s* / (1 + s*)</text>
+  <text x="1406.0" y="728.1" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Hardware Cost Gate: tree_pays() compares Rate(n) = (1 + sum p_hat) / (1 + c_row*n)</text>
+  <text x="1406.0" y="745.2" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Exact Rejection (Thm 10.1): Greedy bit-identical; Sampled uses 1 PRNG draw/pos:</text>
+  <text x="1406.0" y="762.4" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  accept w.p. p(t_hat), else sample p(x)/(1-p(t_hat)). Full accept doubles draft_len</text>
+  <rect x="2226.0" y="532.0" width="740.0" height="334.0" fill="#ECF7D0" stroke="#06120D" stroke-width="1.6" rx="6" ry="6" />
+  <rect x="2226.0" y="532.0" width="740.0" height="34.0" fill="#06120D" stroke="#06120D" stroke-width="1.2" />
+  <text x="2238.0" y="553.7" fill="#C9FF3B" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" text-anchor="start">SHORTLIST  —  Exact Q4_K Vocab Screening (Theorem 9.1)</text>
+  <rect x="2226.0" y="566.0" width="5.0" height="300.0" fill="#486C00" stroke="transparent" stroke-width="0" />
+  <text x="2240.0" y="585.0" fill="#4D5B51" font-family="'Cascadia Mono', 'Consolas', monospace" font-size="12" font-weight="500" text-anchor="start">swizzle-models/src/head/{mod,compact}.rs  +  swizzle-cuda/cuda/shortlist.cuh</text>
+  <text x="2240.0" y="608.0" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Solves 20–35% lm_head bandwidth tax (69k–256k vocab in Q8_0 / Q6_K)</text>
+  <text x="2240.0" y="625.1" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Load-time Q4_K proxy (4.5 bpw: -47.1% vs Q8_0, -31.4% vs Q6_K) + 3 radii:</text>
+  <text x="2240.0" y="642.3" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  R_head = round_up(||w-c||_2 + delta*||w||_2), R_copy = ||c||_2, R_spread</text>
+  <text x="2240.0" y="659.4" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  IEEE-754 rounding slack: delta_slack = (d + 8) * 2^-23 (f32::next_up)</text>
+  <text x="2240.0" y="676.6" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Exact Upper Bound (Eq. 14): c*x_c + R_head*s_h + R_copy*s_gap + R_spread*s_c</text>
+  <text x="2240.0" y="693.8" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• 5-Stage Zero-Host-Sync GPU Pipeline (Torque CUDA Graph capturable!):</text>
+  <text x="2240.0" y="710.9" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  [1] Q4_K screen -&gt; r*   [2] 1-warp exact L_floor + ||x_h||_2</text>
+  <text x="2240.0" y="728.1" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  [3] Filter via directed-upward PTX (__fmaf_ru, __fadd_ru) + __ballot_sync</text>
+  <text x="2240.0" y="745.2" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">      + single-lane atomicAdd(__popc(mask)) compaction</text>
+  <text x="2240.0" y="762.4" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  [4] Exact Q8_0/Q6_K on M &lt;&lt; V rows (85–97% pruned!)  [5] Bit-exact argmax</text>
+  <rect x="2990.0" y="532.0" width="416.0" height="334.0" fill="#FFFFFF" stroke="#06120D" stroke-width="1.6" rx="6" ry="6" />
+  <rect x="2990.0" y="532.0" width="416.0" height="34.0" fill="#112A1E" stroke="#06120D" stroke-width="1.2" />
+  <text x="3002.0" y="553.7" fill="#C9FF3B" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" text-anchor="start">SAMPLER &amp; O(N) DRY</text>
+  <rect x="2990.0" y="566.0" width="5.0" height="300.0" fill="#12764A" stroke="transparent" stroke-width="0" />
+  <text x="3004.0" y="585.0" fill="#4D5B51" font-family="'Cascadia Mono', 'Consolas', monospace" font-size="12" font-weight="500" text-anchor="start">speculative/{sampler.rs, dry.rs}</text>
+  <text x="3004.0" y="608.0" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Linear-Time DRY (dry.rs):</text>
+  <text x="3004.0" y="625.1" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  Reverses context to breaker,</text>
+  <text x="3004.0" y="642.3" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  runs Gusfield O(N) Z-array</text>
+  <text x="3004.0" y="659.4" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  (replaces O(N^2) 32k search)</text>
+  <text x="3004.0" y="676.6" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  Delta = -mult * base^(L - allow)</text>
+  <text x="3004.0" y="693.8" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Full Sampler Chain:</text>
+  <text x="3004.0" y="710.9" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  logit_bias -&gt; rep/freq/pres -&gt;</text>
+  <text x="3004.0" y="728.1" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  DRY -&gt; temp -&gt; top_n_sigma -&gt;</text>
+  <text x="3004.0" y="745.2" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  top_k -&gt; typical_p -&gt; top_p -&gt;</text>
+  <text x="3004.0" y="762.4" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  min_p -&gt; XTC -&gt; Mirostat v1/v2</text>
+  <rect x="30.0" y="920.0" width="3400.0" height="352.0" fill="#F3F5F0" stroke="#B8C7BD" stroke-width="1.5" rx="6" ry="6" stroke-dasharray="8,5" />
+  <rect x="44.0" y="907.0" width="914.4" height="26.0" fill="#06120D" stroke="#112A1E" stroke-width="1" rx="6" ry="6" />
+  <text x="54.0" y="922.0" fill="#C9FF3B" font-family="'Cascadia Mono', 'Consolas', monospace" font-size="12" font-weight="700" text-anchor="start">TIER 3 — MODEL FAMILIES (10 ARCHITECTURES), MULTIMODAL VISION, TOKENIZATION &amp; HYBRID MoE / SPLIT EXECUTION</text>
+  <rect x="54.0" y="948.0" width="1080.0" height="306.0" fill="#FFFFFF" stroke="#06120D" stroke-width="1.6" rx="6" ry="6" />
+  <rect x="54.0" y="948.0" width="1080.0" height="34.0" fill="#112A1E" stroke="#06120D" stroke-width="1.2" />
+  <text x="66.0" y="969.7" fill="#C9FF3B" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" text-anchor="start">swizzle-models  —  Declarative FAMILIES Table (10 Model Families) &amp; Recurrent Mixers</text>
+  <rect x="54.0" y="982.0" width="5.0" height="272.0" fill="#12764A" stroke="transparent" stroke-width="0" />
+  <text x="68.0" y="1001.0" fill="#4D5B51" font-family="'Cascadia Mono', 'Consolas', monospace" font-size="12" font-weight="500" text-anchor="start">crates/swizzle-models/src/{arch/mod.rs, blocks/delta_net.rs, delta_chunk.rs, mamba2.rs, lora.rs}</text>
+  <text x="68.0" y="1024.0" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Transformers (transformer): llama, qwen2/3, qwen3moe, mistral — Q/K RMSNorm, YaRN/Linear/NTK RoPE, Dense/MoE</text>
+  <text x="68.0" y="1041.1" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Qwen 3.5 Hybrid (qwen35, qwen35moe): Gated Attn + Gated DeltaNet (S_t in R^{d_v x d_k}, 4-tap conv) + MoE + MTP</text>
+  <text x="68.0" y="1058.3" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  -&gt; WY-Style Chunked Prefill (Prop 8.1, N&gt;=32, C=16 CPU / 32 CUDA): (I_C + A) D = diag(beta)(V - diag(G) K H),</text>
+  <text x="68.0" y="1075.4" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">     stacks K &amp; Q into 2C x d_k for 1 BLAS-3 GEMM; O(C^2 d_v) forward subst., bit-identical to step-by-step</text>
+  <text x="68.0" y="1092.6" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  -&gt; Journaled Speculative Rollback: checkpoint() snapshots S_ckpt + logs compact (k,v,gamma,beta) / (xbc,dt);</text>
+  <text x="68.0" y="1109.8" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">     rollback_rows(&amp;pi) replays ONLY delta_rule (out=nullptr) — ZERO O(d^2) linear projection replay!</text>
+  <text x="68.0" y="1126.9" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Liquid AI (lfm2, lfm2moe, lfm3, lfm25): GQA Attention + ShortConv causal ring mixers (Dense &amp; MoE)</text>
+  <text x="68.0" y="1144.1" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Gemma 2/3/4 (GEMMA3, gemma4): Sliding+Global Attn, sqrt(d) scale, softcap, PerLayer embd, v_norm, 2D/3D RoPE</text>
+  <text x="68.0" y="1161.2" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Mamba-2 Hybrids (granite, falcon_h1) + Encoders (bert, nomic-bert, jina-bert-v2, gemma-embedding)</text>
+  <text x="68.0" y="1178.4" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Zero-Cost LoRA (lora.rs): Adapted::new merges W_merged = W_base + (scale * alpha/r) B A in parallel via Rayon</text>
+  <rect x="1158.0" y="948.0" width="690.0" height="306.0" fill="#FFFFFF" stroke="#06120D" stroke-width="1.6" rx="6" ry="6" />
+  <rect x="1158.0" y="948.0" width="690.0" height="34.0" fill="#112A1E" stroke="#06120D" stroke-width="1.2" />
+  <text x="1170.0" y="969.7" fill="#C9FF3B" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" text-anchor="start">swizzle-vision  —  Multimodal VLM Encoders</text>
+  <rect x="1158.0" y="982.0" width="5.0" height="272.0" fill="#486C00" stroke="transparent" stroke-width="0" />
+  <text x="1172.0" y="1001.0" fill="#4D5B51" font-family="'Cascadia Mono', 'Consolas', monospace" font-size="12" font-weight="500" text-anchor="start">crates/swizzle-vision/src/{qwen3vl,gemma4v,preprocess,flash,device}.rs</text>
+  <text x="1172.0" y="1024.0" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Loads companion mmproj GGUF; AVX2 FlashAttn + CUDA vision.cuh</text>
+  <text x="1172.0" y="1041.1" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Qwen3-VL / Qwen3.5-VL (qwen3vl.rs):</text>
+  <text x="1172.0" y="1058.3" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  - Resizes to multiples of 16x2 = 32 px (&gt;= 8 tokens)</text>
+  <text x="1172.0" y="1075.4" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  - 16x16 RGB patches across 2 temporal slices + bilinear 2D pos</text>
+  <text x="1172.0" y="1092.6" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  - 2D RoPE (theta=10,000), ViT LayerNorm+GELU, 2x2 MLP merger</text>
+  <text x="1172.0" y="1109.8" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Gemma 4 Vision (gemma4v.rs):</text>
+  <text x="1172.0" y="1126.9" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  - 16px patches (70..1120 tok), separate row/col pos embeddings</text>
+  <text x="1172.0" y="1144.1" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  - 2D RoPE (theta=100), optional clamp [f32;4], 3x3 avg pooling</text>
+  <text x="1172.0" y="1161.2" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Zero-Host 3D M-RoPE (batch.rs): Batch::use_grid() + grid_shift</text>
+  <text x="1172.0" y="1178.4" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  rotates freq pair j by (time, row, col)[j mod 3] on GPU</text>
+  <rect x="1872.0" y="948.0" width="660.0" height="306.0" fill="#FFFFFF" stroke="#06120D" stroke-width="1.6" rx="6" ry="6" />
+  <rect x="1872.0" y="948.0" width="660.0" height="34.0" fill="#112A1E" stroke="#06120D" stroke-width="1.2" />
+  <text x="1884.0" y="969.7" fill="#C9FF3B" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" text-anchor="start">swizzle-tokenizer  —  Exact Multi-Model Tokenizers</text>
+  <rect x="1872.0" y="982.0" width="5.0" height="272.0" fill="#4D5B51" stroke="transparent" stroke-width="0" />
+  <text x="1886.0" y="1001.0" fill="#4D5B51" font-family="'Cascadia Mono', 'Consolas', monospace" font-size="12" font-weight="500" text-anchor="start">crates/swizzle-tokenizer/src/{bpe,spm,wpm,pretokenize,stream}.rs</text>
+  <text x="1886.0" y="1024.0" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Reads tokenizer.ggml.* directly from GGUF; verified vs llama.cpp</text>
+  <text x="1886.0" y="1041.1" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Byte-Level BPE (gpt2, bpe.rs):</text>
+  <text x="1886.0" y="1058.3" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  - 11 pre-tokenizer regexes (qwen35, qwen2, llama3, lfm2,</text>
+  <text x="1886.0" y="1075.4" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">    falcon-h1, dbrx, smollm, refact, exaone4, hunyuan, gpt-2)</text>
+  <text x="1886.0" y="1092.6" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  - Doubly-linked Symbol array + min-heap BinaryHeap&lt;Reverse&gt;</text>
+  <text x="1886.0" y="1109.8" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">    ordered by (rank, left_pos): O(L log L) w/ reused Scratch</text>
+  <text x="1886.0" y="1126.9" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• SentencePiece (spm.rs): llama &amp; gemma4 unigram/Viterbi,</text>
+  <text x="1886.0" y="1144.1" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  score ordering, &lt;0xXX&gt; byte fallback, dummy whitespace prefix</text>
+  <text x="1886.0" y="1161.2" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• WordPiece (wpm.rs): greedy longest-prefix ## subwords,</text>
+  <text x="1886.0" y="1178.4" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  automatic BOS/EOS/SEP framing for BERT / embedding encoders</text>
+  <rect x="2556.0" y="948.0" width="850.0" height="306.0" fill="#E2EAE4" stroke="#06120D" stroke-width="1.6" rx="6" ry="6" />
+  <rect x="2556.0" y="948.0" width="850.0" height="34.0" fill="#12764A" stroke="#06120D" stroke-width="1.2" />
+  <text x="2568.0" y="969.7" fill="#FFFFFF" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" text-anchor="start">Hybrid MoE ExpertArena, Router Prefetch &amp; Host-Device Split</text>
+  <rect x="2556.0" y="982.0" width="5.0" height="272.0" fill="#12764A" stroke="transparent" stroke-width="0" />
+  <text x="2570.0" y="1001.0" fill="#4D5B51" font-family="'Cascadia Mono', 'Consolas', monospace" font-size="12" font-weight="500" text-anchor="start">swizzle-models/src/cuda/{experts/mod.rs, split.rs}  +  cuda/moe.cuh</text>
+  <text x="2570.0" y="1024.0" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• ExpertArena (experts/mod.rs): Pins shared weights &amp; KV cache in VRAM,</text>
+  <text x="2570.0" y="1041.1" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  turns 100% of remaining VRAM (minus DEVICE_RESERVE) into raw-GGUF LRU</text>
+  <text x="2570.0" y="1058.3" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  expert cache while cold experts stay mmap'd in host RAM</text>
+  <text x="2570.0" y="1075.4" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Fused Next-Layer Router Projection (CudaExperts::upload):</text>
+  <text x="2570.0" y="1092.6" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  W_gates^(l) = [ W_router^(l) ; W_router^(l+1) ; w_shared_gate^(l)^T ]</text>
+  <text x="2570.0" y="1109.8" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  Predicts layer l+1 experts from h^(l) &amp; prefetches on async gpu.side stream!</text>
+  <text x="2570.0" y="1126.9" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Cost-Weighed CPU/GPU Cooperative Split (N=1): uncached single-token experts</text>
+  <text x="2570.0" y="1144.1" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  run on CPU AVX2 while GPU runs cached experts — BOTH use identical Q8K</text>
+  <text x="2570.0" y="1161.2" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  quantization &amp; ExpertTables -&gt; BIT-IDENTICAL CPU vs GPU expert output!</text>
+  <text x="2570.0" y="1178.4" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Dense Split (split.rs): layers 0..L_host-1 on CPU, L_host..L-1 on GPU (4 KiB PCIe)</text>
+  <rect x="30.0" y="1308.0" width="3400.0" height="498.0" fill="#EAF2EC" stroke="#B8C7BD" stroke-width="1.5" rx="6" ry="6" stroke-dasharray="8,5" />
+  <rect x="44.0" y="1295.0" width="897.6" height="26.0" fill="#06120D" stroke="#112A1E" stroke-width="1" rx="6" ry="6" />
+  <text x="54.0" y="1310.0" fill="#C9FF3B" font-family="'Cascadia Mono', 'Consolas', monospace" font-size="12" font-weight="700" text-anchor="start">TIER 4 — CROSS-VENDOR HARDWARE COMPUTE BACKENDS (CUDA DRIVER API  •  AVX2/FMA CPU  •  VULKAN 1.3 SPIR-V)</text>
+  <rect x="54.0" y="1336.0" width="1980.0" height="452.0" fill="#FFFFFF" stroke="#06120D" stroke-width="2" rx="6" ry="6" />
+  <rect x="54.0" y="1336.0" width="1980.0" height="34.0" fill="#06120D" stroke="#06120D" stroke-width="1" />
+  <text x="68.0" y="1357.8" fill="#C9FF3B" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start">swizzle-cuda  —  Dynamic nvcuda.dll / libcuda.so.1 (Zero cudart)  |  Single Fatbin (sm_75 Turing -&gt; sm_120 Blackwell)  |  26 .cuh Headers</text>
+  <rect x="70.0" y="1382.0" width="634.0" height="190.0" fill="#F3F5F0" stroke="#06120D" stroke-width="1.6" rx="6" ry="6" />
+  <rect x="70.0" y="1382.0" width="634.0" height="34.0" fill="#112A1E" stroke="#06120D" stroke-width="1.2" />
+  <text x="82.0" y="1401.9" fill="#C9FF3B" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start">1. Planar SoA &amp; L1 Cache Split</text>
+  <text x="82.0" y="1435.0" fill="#4D5B51" font-family="'Cascadia Mono', 'Consolas', monospace" font-size="12" font-weight="500" text-anchor="start">src/layout.rs  +  cuda/common.cuh</text>
+  <text x="82.0" y="1457.5" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">• Transposes non-16B AoS blocks (Q8_0 34B, Q6_K 210B,</text>
+  <text x="82.0" y="1474.0" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">  Q4_0 18B, PQ2_0 34B) -&gt; 16B-aligned int4 quant planes</text>
+  <text x="82.0" y="1490.5" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">  + contiguous scale plane (appends IQ lookup grids)</text>
+  <text x="82.0" y="1507.0" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">• Weights: __ldcs(const int4*) [evict-first, ld.global.cs]</text>
+  <text x="82.0" y="1523.5" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">• Hot Q8Input (4–16 KiB): __ldg [L1-pinned, ld.global.nc]</text>
+  <rect x="722.0" y="1382.0" width="634.0" height="190.0" fill="#ECF7D0" stroke="#06120D" stroke-width="1.6" rx="6" ry="6" />
+  <rect x="722.0" y="1382.0" width="634.0" height="34.0" fill="#486C00" stroke="#06120D" stroke-width="1.2" />
+  <text x="734.0" y="1401.9" fill="#FFFFFF" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="500" text-anchor="start">2. Batch-Exact TreeSum&lt;K&gt; Reduction</text>
+  <text x="734.0" y="1435.0" fill="#4D5B51" font-family="'Cascadia Mono', 'Consolas', monospace" font-size="12" font-weight="500" text-anchor="start">cuda/{kquant,gemv_kquant,gemv_mma}.cuh</text>
+  <text x="734.0" y="1457.5" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">• KQ_SPLIT = 4 round-robin super-block streams</text>
+  <text x="734.0" y="1474.0" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">• Exact int32 sub-block dots (strictly associative)</text>
+  <text x="734.0" y="1490.5" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">• t_s = fmaf(rn(sc*x_d), float(q), -rn(min*x_sum))</text>
+  <text x="734.0" y="1507.0" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">• Balanced binary tree TreeSum&lt;K&gt; w/ explicit __fadd_rn</text>
+  <text x="734.0" y="1523.5" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">• dp4a __shfl_xor_sync(1,2,4) == mma.sync TreeSum&lt;3&gt;</text>
+  <rect x="1374.0" y="1382.0" width="644.0" height="190.0" fill="#F3F5F0" stroke="#06120D" stroke-width="1.6" rx="6" ry="6" />
+  <rect x="1374.0" y="1382.0" width="644.0" height="34.0" fill="#112A1E" stroke="#06120D" stroke-width="1.2" />
+  <text x="1386.0" y="1401.9" fill="#C9FF3B" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start">3. TORQUE: Replayable CUDA Graphs</text>
+  <text x="1386.0" y="1435.0" fill="#4D5B51" font-family="'Cascadia Mono', 'Consolas', monospace" font-size="12" font-weight="500" text-anchor="start">src/{graph.rs, batch.rs}  +  cuda/mod.rs</text>
+  <text x="1386.0" y="1457.5" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">• Device-resident Batch [pos_0, id_0..N-1, (t,r,c)...]</text>
+  <text x="1386.0" y="1474.0" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">  All stateful kernels read pos_0 = batch[0] on GPU</text>
+  <text x="1386.0" y="1490.5" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">• Captures 250–400 kernels + main/side stream fork/join</text>
+  <text x="1386.0" y="1507.0" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">  + GPU Shortlist into 1 CUgraphExec (CAPTURE_THREAD_LOCAL)</text>
+  <text x="1386.0" y="1523.5" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">• Per-token cost: 1 async 8B HtoD copy + 1 cuGraphLaunch</text>
+  <rect x="70.0" y="1586.0" width="634.0" height="190.0" fill="#ECF7D0" stroke="#06120D" stroke-width="1.6" rx="6" ry="6" />
+  <rect x="70.0" y="1586.0" width="634.0" height="34.0" fill="#06120D" stroke="#06120D" stroke-width="1.2" />
+  <text x="82.0" y="1605.9" fill="#C9FF3B" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start">4. XOR SMEM Swizzle (Theorem 6.1)</text>
+  <text x="82.0" y="1639.0" fill="#4D5B51" font-family="'Cascadia Mono', 'Consolas', monospace" font-size="12" font-weight="500" text-anchor="start">cuda/gemm.cuh  |  GemmTile32/64/128</text>
+  <text x="82.0" y="1661.5" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">• Formula: gemm_swizzle(r, b) = b ^ ((r &amp; 7) &lt;&lt; 4)</text>
+  <text x="82.0" y="1678.0" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">• Bijection on {0..127}, preserves mod-16 cp.async alignment</text>
+  <text x="82.0" y="1694.5" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">• Across 8 rows, ldmatrix.x4 hits all 32 banks in 1 cycle</text>
+  <text x="82.0" y="1711.0" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">  (ZERO bank conflicts, ZERO bytes of +16B padding!)</text>
+  <text x="82.0" y="1727.5" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">• Double-buffered stages: 30 KiB / 40 KiB / 80 KiB SMEM</text>
+  <rect x="722.0" y="1586.0" width="634.0" height="190.0" fill="#ECF7D0" stroke="#06120D" stroke-width="1.6" rx="6" ry="6" />
+  <rect x="722.0" y="1586.0" width="634.0" height="34.0" fill="#06120D" stroke="#06120D" stroke-width="1.2" />
+  <text x="734.0" y="1605.9" fill="#C9FF3B" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start">5. IEEE-754 0x4B400000 Bias &amp; Fused GLU</text>
+  <text x="734.0" y="1639.0" fill="#4D5B51" font-family="'Cascadia Mono', 'Consolas', monospace" font-size="12" font-weight="500" text-anchor="start">cuda/gemm.cuh (lines 350–408)</text>
+  <text x="734.0" y="1661.5" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">• Passes C = 0x4B400000 (2^23 + 2^22 = 12,582,912.0f) to</text>
+  <text x="734.0" y="1678.0" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">  mma.sync: ULP == 1.0 -&gt; ZERO I2F conversion instructions!</text>
+  <text x="734.0" y="1694.5" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">• Unbias + scale in 1 FMA: fmaf(__int_as_float(d), s, -BIAS*s)</text>
+  <text x="734.0" y="1711.0" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">• 8x overflow margin (2^19 max vs 2^22 exact range)</text>
+  <text x="734.0" y="1727.5" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">• Fused Gate/Up interleaving -&gt; GemmGluTile -&gt; direct Q8Input</text>
+  <rect x="1374.0" y="1586.0" width="644.0" height="190.0" fill="#F3F5F0" stroke="#06120D" stroke-width="1.6" rx="6" ry="6" />
+  <rect x="1374.0" y="1586.0" width="644.0" height="34.0" fill="#112A1E" stroke="#06120D" stroke-width="1.2" />
+  <text x="1386.0" y="1605.9" fill="#C9FF3B" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start">6. Dual-Half FlashAttn &amp; Chunk-64 Decode</text>
+  <text x="1386.0" y="1639.0" fill="#4D5B51" font-family="'Cascadia Mono', 'Consolas', monospace" font-size="12" font-weight="500" text-anchor="start">cuda/{attention,attention_flash,delta_net}.cuh</text>
+  <text x="1386.0" y="1661.5" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">• Decode Attention: fixed ATTN_CHUNK = 64 aligned splits +</text>
+  <text x="1386.0" y="1678.0" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">  attn_combine log-sum-exp merge (batch-size invariant)</text>
+  <text x="1386.0" y="1694.5" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">• Prefill FlashAttention (FLASH_Q=64, FLASH_PAD=8 f16):</text>
+  <text x="1386.0" y="1711.0" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">  Splits f32 Q &amp; P into (hi, lo) f16 pairs -&gt; 2 mma passes</text>
+  <text x="1386.0" y="1727.5" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">• Gated DeltaNet: 4 rows of S_t (4x128 f32) pinned in regs</text>
+  <rect x="2058.0" y="1336.0" width="680.0" height="452.0" fill="#FFFFFF" stroke="#06120D" stroke-width="1.6" rx="6" ry="6" />
+  <rect x="2058.0" y="1336.0" width="680.0" height="34.0" fill="#12764A" stroke="#06120D" stroke-width="1.2" />
+  <text x="2070.0" y="1357.7" fill="#FFFFFF" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" text-anchor="start">swizzle-cpu  —  AVX2 / FMA &amp; Spin-Futex Pool</text>
+  <rect x="2058.0" y="1370.0" width="5.0" height="418.0" fill="#12764A" stroke="transparent" stroke-width="0" />
+  <text x="2072.0" y="1389.0" fill="#4D5B51" font-family="'Cascadia Mono', 'Consolas', monospace" font-size="12" font-weight="500" text-anchor="start">crates/swizzle-cpu/src/{pool,matmul,kdot,fdot,q8,q8k,ops}.rs</text>
+  <text x="2072.0" y="1412.0" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Custom Zero-Alloc Barrier Pool (pool.rs):</text>
+  <text x="2072.0" y="1429.1" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  - Packs (epoch&lt;&lt;32) | (tasks&lt;&lt;16) | next in 1 AtomicU64</text>
+  <text x="2072.0" y="1446.3" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  - Workers claim tasks via single fetch_add(1, Acquire)</text>
+  <text x="2072.0" y="1463.4" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  - 2 ms userspace hybrid spin-park (YIELD_EVERY = 256)</text>
+  <text x="2072.0" y="1480.6" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">    eliminates 5–25 us OS futex / WaitOnAddress jitter</text>
+  <text x="2072.0" y="1497.8" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Physical-Core Decode Cap (for_each_decode):</text>
+  <text x="2072.0" y="1514.9" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  - Reads OS topology (core_cpus_list / Win32 API)</text>
+  <text x="2072.0" y="1532.1" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  - Caps N=1 decode to P_phys cores (stops SMT L1/L2 thrash)</text>
+  <text x="2072.0" y="1549.2" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Thread-Local SINGLE_WORKSPACE (matmul.rs):</text>
+  <text x="2072.0" y="1566.4" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  - Monotonic Q8K &amp; Q8 buffers -&gt; 0 heap allocs per token</text>
+  <text x="2072.0" y="1583.6" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Two-Level Cache-Tiled GEMM (N &gt;= 2):</text>
+  <text x="2072.0" y="1600.7" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  - Small batch (2..8): AVX2 register micro-tiles (tile_2/4/8)</text>
+  <text x="2072.0" y="1617.9" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  - Large batch (N &gt; 8): BATCH_ROWS=64 x BATCH_TOKENS=64</text>
+  <text x="2072.0" y="1635.0" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">    unpacked into private L2 buffer (&lt;= 192 KiB cap)</text>
+  <text x="2072.0" y="1652.2" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Bit-exact KQ_SPLIT=4 + TreeSum&lt;K&gt; matches CUDA kernels</text>
+  <rect x="2762.0" y="1336.0" width="644.0" height="452.0" fill="#FFFFFF" stroke="#06120D" stroke-width="1.6" rx="6" ry="6" />
+  <rect x="2762.0" y="1336.0" width="644.0" height="34.0" fill="#12764A" stroke="#06120D" stroke-width="1.2" />
+  <text x="2774.0" y="1357.7" fill="#FFFFFF" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" text-anchor="start">swizzle-vulkan  —  Vulkan 1.3 &amp; Naga SPIR-V</text>
+  <rect x="2762.0" y="1370.0" width="5.0" height="418.0" fill="#C9FF3B" stroke="transparent" stroke-width="0" />
+  <text x="2776.0" y="1389.0" fill="#4D5B51" font-family="'Cascadia Mono', 'Consolas', monospace" font-size="12" font-weight="500" text-anchor="start">crates/swizzle-vulkan/src/{instance,physical,pipeline,commands,gemv}.rs</text>
+  <text x="2776.0" y="1412.0" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Pure-Rust WGSL -&gt; SPIR-V compilation via naga at build time</text>
+  <text x="2776.0" y="1429.1" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  (Zero Vulkan SDK dependency; dynamic vulkan-1 loader)</text>
+  <text x="2776.0" y="1446.3" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Cross-Vendor GPU Target: AMD RDNA 2/3/4, Intel Arc/Xe, NVIDIA</text>
+  <text x="2776.0" y="1463.4" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• 4 Mandatory Vulkan 1.3 Capabilities (physical.rs):</text>
+  <text x="2776.0" y="1480.6" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  1) VK_EXT_subgroup_size_control (Subgroup-32 == CUDA warp)</text>
+  <text x="2776.0" y="1497.8" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  2) VK_KHR_shader_integer_dot_product (packed 4x8b dp4a)</text>
+  <text x="2776.0" y="1514.9" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  3) VK_KHR_push_descriptor (zero VkDescriptorSet pool allocs)</text>
+  <text x="2776.0" y="1532.1" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  4) Smart iGPU / APU Unified Heap Placement: places weights</text>
+  <text x="2776.0" y="1549.2" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">     &amp; KV directly in host-visible device-accessible RAM</text>
+  <text x="2776.0" y="1566.4" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Always-On TORQUE (VulkanState):</text>
+  <text x="2776.0" y="1583.6" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  - Records full multi-layer pass once into reusable</text>
+  <text x="2776.0" y="1600.7" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">    VkCommandBuffer (no ONE_TIME_SUBMIT)</text>
+  <text x="2776.0" y="1617.9" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  - Reads dynamic [pos, ids...] from host-mapped BATCH_HEADER</text>
+  <rect x="30.0" y="1842.0" width="3400.0" height="444.0" fill="#F3F5F0" stroke="#B8C7BD" stroke-width="1.5" rx="6" ry="6" stroke-dasharray="8,5" />
+  <rect x="44.0" y="1829.0" width="838.8" height="26.0" fill="#06120D" stroke="#112A1E" stroke-width="1" rx="6" ry="6" />
+  <text x="54.0" y="1844.0" fill="#C9FF3B" font-family="'Cascadia Mono', 'Consolas', monospace" font-size="12" font-weight="700" text-anchor="start">TIER 5 — ZERO-COPY STORAGE, 36-FORMAT QUANTIZATION ORACLE, HADAMARD FOLDING &amp; VERIFIED BENCHMARKS</text>
+  <rect x="54.0" y="1870.0" width="680.0" height="396.0" fill="#FFFFFF" stroke="#06120D" stroke-width="1.6" rx="6" ry="6" />
+  <rect x="54.0" y="1870.0" width="680.0" height="34.0" fill="#112A1E" stroke="#06120D" stroke-width="1.2" />
+  <text x="66.0" y="1891.7" fill="#C9FF3B" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" text-anchor="start">swizzle-gguf  —  Zero-Copy Memory-Mapped I/O</text>
+  <rect x="54.0" y="1904.0" width="5.0" height="362.0" fill="#06120D" stroke="transparent" stroke-width="0" />
+  <text x="68.0" y="1923.0" fill="#4D5B51" font-family="'Cascadia Mono', 'Consolas', monospace" font-size="12" font-weight="500" text-anchor="start">crates/swizzle-gguf/src/{lib,reader,writer,value,file_type,lock}.rs</text>
+  <text x="68.0" y="1946.0" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Strict Zero-Copy Invariant: weights on disk are NEVER</text>
+  <text x="68.0" y="1963.1" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  deserialized into heap-allocated Vec&lt;f32&gt; buffers</text>
+  <text x="68.0" y="1980.3" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Supports GGUF v2 &amp; v3, DEFAULT_ALIGNMENT = 32 bytes,</text>
+  <text x="68.0" y="1997.4" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  optional OS page locking (lock.rs)</text>
+  <text x="68.0" y="2014.6" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Parse-Time Bounds Verification (Gguf::parse):</text>
+  <text x="68.0" y="2031.8" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  - Verifies dims[0] % ty.block_len() == 0</text>
+  <text x="68.0" y="2048.9" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  - size = (prod(dims) / block_len) * block_bytes</text>
+  <text x="68.0" y="2066.1" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  - Checked arithmetic: data_offset + offset + size &lt;= buf.len()</text>
+  <text x="68.0" y="2083.2" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• GgufFile::tensor_data hands out &amp;'a [u8] slices directly</text>
+  <text x="68.0" y="2100.4" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  from OS page cache via memmap2 (0 heap copies on load)</text>
+  <text x="68.0" y="2117.6" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• All 3 backends (CPU, CUDA, Vulkan) &amp; swizzle-tokenizer</text>
+  <text x="68.0" y="2134.7" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  read directly from validated GGUF memory maps</text>
+  <rect x="758.0" y="1870.0" width="1210.0" height="396.0" fill="#FFFFFF" stroke="#06120D" stroke-width="1.6" rx="6" ry="6" />
+  <rect x="758.0" y="1870.0" width="1210.0" height="34.0" fill="#112A1E" stroke="#06120D" stroke-width="1.2" />
+  <text x="770.0" y="1891.7" fill="#C9FF3B" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" text-anchor="start">swizzle-quant  —  36 Tensor Formats Oracle &amp; PrismML Hadamard Folding</text>
+  <rect x="758.0" y="1904.0" width="5.0" height="362.0" fill="#486C00" stroke="transparent" stroke-width="0" />
+  <text x="772.0" y="1923.0" fill="#4D5B51" font-family="'Cascadia Mono', 'Consolas', monospace" font-size="12" font-weight="500" text-anchor="start">crates/swizzle-quant/src/{types,dequant,encode,grids,iq,matrix}.rs  +  folds.rs / prism.cuh</text>
+  <text x="772.0" y="1946.0" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Ground-Truth Reference Oracle: every CPU/CUDA/Vulkan kernel is verified bit-for-bit against dequantize_row</text>
+  <text x="772.0" y="1963.1" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Dense / Int (block=1): F32, F64, F16, BF16, I8..I64 (1–8 B)</text>
+  <text x="772.0" y="1980.3" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Legacy 32-elem Blocks: Q4_0 (18B), Q4_1 (20B), Q5_0 (22B), Q5_1 (24B), Q8_0 (34B), Q8_1 (36B), IQ4NL (18B), MXFP4 (17B)</text>
+  <text x="772.0" y="1997.4" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• K-Quants (256-elem Super-Blocks): Q2_K (84B), Q3_K (110B), Q4_K (144B), Q5_K (176B), Q6_K (210B), Q8_K (292B)</text>
+  <text x="772.0" y="2014.6" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  -&gt; k4_scale_min (kquant.cuh) unpacks 8x 6-bit (sc, min) from 12 header bytes in branch-minimal bit shifts</text>
+  <text x="772.0" y="2031.8" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• IQ Codebook Grids (256-elem, 1.56–4.25 bpw): IQ1_S (50B), IQ1_M (56B), IQ2_XXS/XS/S, IQ3_XXS/S, IQ4_XS (136B)</text>
+  <text x="772.0" y="2048.9" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Ternary &amp; 1–2 Bit: TQ1_0 (54B, 3^5=243/B), TQ2_0 (66B), Q1_0 (128/18B), Q2_0 (64/18B), PrismML PQ2_0 (34B) &amp; PTQ1_0 (106B)</text>
+  <text x="772.0" y="2066.1" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Sylvester-Walsh-Hadamard Folding (folds.rs &amp; prism.cuh): w^T x = (H_B S w)^T (H_B S x) since (H_B S)^T(H_B S) = I_B</text>
+  <text x="772.0" y="2083.2" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  -&gt; Folds::finish enforces 100% claimed-tensor audit; CUDA prism.cuh fuses sign*x + SMEM butterfly + Q8 pack in 1 kernel</text>
+  <rect x="1992.0" y="1870.0" width="1414.0" height="396.0" fill="#ECF7D0" stroke="#06120D" stroke-width="1.6" rx="6" ry="6" />
+  <rect x="1992.0" y="1870.0" width="1414.0" height="34.0" fill="#06120D" stroke="#06120D" stroke-width="1.2" />
+  <text x="2004.0" y="1891.7" fill="#C9FF3B" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" text-anchor="start">Verified Hardware Benchmarks  (swizzle-rt v0.1.0 vs llama.cpp via bench --compare)</text>
+  <rect x="1992.0" y="1904.0" width="5.0" height="362.0" fill="#C9FF3B" stroke="transparent" stroke-width="0" />
+  <text x="2006.0" y="1923.0" fill="#4D5B51" font-family="'Cascadia Mono', 'Consolas', monospace" font-size="12" font-weight="500" text-anchor="start">Testbed: AMD Ryzen 7 170 (8C/16T, AVX2+FMA)  +  NVIDIA RTX 3050 Laptop (4 GB GDDR6, sm_86, CUDA 12.8)</text>
+  <text x="2006.0" y="1946.0" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• Qwen3-0.6B-Q8_0 (0.60 GiB Dense Transformer, V = 151,936):</text>
+  <text x="2006.0" y="1963.1" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  - CUDA pp512:   11,804.23 vs 11,550.31 tok/s  (+2.2%  |  TTFT: 43.37 ms)</text>
+  <text x="2006.0" y="1980.3" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  - CUDA tg128:      209.70 vs    196.84 tok/s  (+6.5%  |  ITL p50: 4.84 ms, p99: 5.88 ms)</text>
+  <text x="2006.0" y="1997.4" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  - CUDA edit256:    759.75 vs    737.47 tok/s  (+3.0%  |  3.62x vs plain decode | edit_identical: yes)</text>
+  <text x="2006.0" y="2014.6" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  - CPU  pp512:      254.90 vs    240.19 tok/s  (+6.1%)   |   CPU tg128: 24.37 vs 24.76 tok/s (-1.6%)</text>
+  <text x="2006.0" y="2031.8" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  - CPU  edit256:     90.61 vs     65.80 tok/s  (+37.7% |  3.72x vs plain decode | edit_identical: yes)</text>
+  <text x="2006.0" y="2048.9" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">• LFM3-1.7B-Q4_K_M (1.02 GiB Hybrid GQA + ShortConv):</text>
+  <text x="2006.0" y="2066.1" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  - CUDA tg128:      144.26 vs    134.82 tok/s  (+7.0%  |  ITL p50: 7.04 ms, p99: 8.22 ms)</text>
+  <text x="2006.0" y="2083.2" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  - CUDA edit256:    656.55 vs    650.17 tok/s  (+1.0%  |  4.55x vs plain decode | edit_identical: yes)</text>
+  <text x="2006.0" y="2100.4" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  - CUDA pp512:    4,985.19 vs  5,282.85 tok/s  (-5.6%  |  transparently reported vs CUTLASS)</text>
+  <text x="2006.0" y="2117.6" fill="#06120D" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">  - CPU  tg128:       18.06 vs     16.15 tok/s  (+11.8% |  physical-core cap)  |  CPU pp512: 209.58 (+1.1%)</text>
+  <path d="M 780.0 450.0 L 520.0 532.0" fill="none" stroke="#486C00" stroke-width="2.0" marker-end="url(#arrow_486C00)" />
+  <rect x="660.0" y="462.0" width="120.0" height="19.0" fill="#FFFFFF" stroke="#486C00" stroke-width="0.9" rx="6" ry="6" />
+  <text x="724.0" y="474.1" fill="#486C00" font-family="'Cascadia Mono', 'Consolas', monospace" font-size="11" font-weight="500" text-anchor="middle">Zero Wait / CLI</text>
+  <path d="M 1290.0 450.0 L 1080.0 532.0" fill="none" stroke="#486C00" stroke-width="2.0" marker-end="url(#arrow_486C00)" />
+  <rect x="1189.3" y="462.0" width="105.6" height="19.0" fill="#FFFFFF" stroke="#486C00" stroke-width="0.9" rx="6" ry="6" />
+  <text x="1246.1" y="474.1" fill="#486C00" font-family="'Cascadia Mono', 'Consolas', monospace" font-size="11" font-weight="500" text-anchor="middle">HTTP Requests</text>
+  <path d="M 1460.0 450.0 L 1740.0 532.0" fill="none" stroke="#486C00" stroke-width="2.0" marker-end="url(#arrow_486C00)" />
+  <rect x="1495.4" y="462.0" width="76.8" height="19.0" fill="#FFFFFF" stroke="#486C00" stroke-width="0.9" rx="6" ry="6" />
+  <text x="1537.8" y="474.1" fill="#486C00" font-family="'Cascadia Mono', 'Consolas', monospace" font-size="11" font-weight="500" text-anchor="middle">Policy&lt;M&gt;</text>
+  <path d="M 2136.0 450.0 L 1980.0 532.0" fill="none" stroke="#12764A" stroke-width="2.0" marker-end="url(#arrow_12764A)" />
+  <rect x="2042.0" y="462.0" width="120.0" height="19.0" fill="#FFFFFF" stroke="#12764A" stroke-width="0.9" rx="6" ry="6" />
+  <text x="2106.0" y="474.1" fill="#12764A" font-family="'Cascadia Mono', 'Consolas', monospace" font-size="11" font-weight="500" text-anchor="middle">Constrained DFA</text>
+  <path d="M 2990.0 450.0 L 2990.0 532.0" fill="none" stroke="#06120D" stroke-width="2.0" marker-end="url(#arrow_06120D)" stroke-dasharray="6,4" />
+  <rect x="2945.2" y="462.0" width="98.4" height="19.0" fill="#FFFFFF" stroke="#06120D" stroke-width="0.9" rx="6" ry="6" />
+  <text x="2998.4" y="474.1" fill="#06120D" font-family="'Cascadia Mono', 'Consolas', monospace" font-size="11" font-weight="500" text-anchor="middle">Seeded Audit</text>
+  <path d="M 674.0 700.0 L 698.0 700.0" fill="none" stroke="#486C00" stroke-width="2.0" marker-end="url(#arrow_486C00)" />
+  <path d="M 1368.0 700.0 L 1392.0 700.0" fill="none" stroke="#486C00" stroke-width="2.0" marker-end="url(#arrow_486C00)" />
+  <path d="M 2202.0 700.0 L 2226.0 700.0" fill="none" stroke="#486C00" stroke-width="2.0" marker-end="url(#arrow_486C00)" />
+  <path d="M 2966.0 700.0 L 2990.0 700.0" fill="none" stroke="#486C00" stroke-width="2.0" marker-end="url(#arrow_486C00)" />
+  <path d="M 1040.0 866.0 L 980.0 948.0" fill="none" stroke="#486C00" stroke-width="2.0" marker-end="url(#arrow_486C00)" />
+  <rect x="970.0" y="878.0" width="120.0" height="19.0" fill="#FFFFFF" stroke="#486C00" stroke-width="0.9" rx="6" ry="6" />
+  <text x="1034.0" y="890.1" fill="#486C00" font-family="'Cascadia Mono', 'Consolas', monospace" font-size="11" font-weight="500" text-anchor="middle">KV / Grid Marks</text>
+  <path d="M 1797.0 866.0 L 1500.0 948.0" fill="none" stroke="#486C00" stroke-width="2.0" marker-end="url(#arrow_486C00)" />
+  <rect x="1661.0" y="878.0" width="134.4" height="19.0" fill="#FFFFFF" stroke="#486C00" stroke-width="0.9" rx="6" ry="6" />
+  <text x="1732.2" y="890.1" fill="#486C00" font-family="'Cascadia Mono', 'Consolas', monospace" font-size="11" font-weight="500" text-anchor="middle">Verify + Rollback</text>
+  <path d="M 2596.0 866.0 L 2860.0 948.0" fill="none" stroke="#12764A" stroke-width="2.0" marker-end="url(#arrow_12764A)" />
+  <rect x="2613.8" y="878.0" width="105.6" height="19.0" fill="#FFFFFF" stroke="#12764A" stroke-width="0.9" rx="6" ry="6" />
+  <text x="2670.6" y="890.1" fill="#12764A" font-family="'Cascadia Mono', 'Consolas', monospace" font-size="11" font-weight="500" text-anchor="middle">lm_head / MoE</text>
+  <path d="M 1020.0 1254.0 L 1020.0 1336.0" fill="none" stroke="#06120D" stroke-width="2.0" marker-end="url(#arrow_06120D)" />
+  <rect x="975.2" y="1266.0" width="98.4" height="19.0" fill="#FFFFFF" stroke="#06120D" stroke-width="0.9" rx="6" ry="6" />
+  <text x="1028.4" y="1278.1" fill="#06120D" font-family="'Cascadia Mono', 'Consolas', monospace" font-size="11" font-weight="500" text-anchor="middle">CUDA Kernels</text>
+  <path d="M 1560.0 1254.0 L 1560.0 1336.0" fill="none" stroke="#06120D" stroke-width="2.0" marker-end="url(#arrow_06120D)" />
+  <rect x="1494.8" y="1266.0" width="141.6" height="19.0" fill="#FFFFFF" stroke="#06120D" stroke-width="0.9" rx="6" ry="6" />
+  <text x="1569.6" y="1278.1" fill="#06120D" font-family="'Cascadia Mono', 'Consolas', monospace" font-size="11" font-weight="500" text-anchor="middle">3D M-RoPE / Vision</text>
+  <path d="M 2202.0 1254.0 L 2398.0 1336.0" fill="none" stroke="#12764A" stroke-width="2.0" marker-end="url(#arrow_12764A)" />
+  <rect x="2206.2" y="1266.0" width="98.4" height="19.0" fill="#FFFFFF" stroke="#12764A" stroke-width="0.9" rx="6" ry="6" />
+  <text x="2259.4" y="1278.1" fill="#12764A" font-family="'Cascadia Mono', 'Consolas', monospace" font-size="11" font-weight="500" text-anchor="middle">CPU AVX2/FMA</text>
+  <path d="M 2981.0 1254.0 L 2981.0 1336.0" fill="none" stroke="#12764A" stroke-width="2.0" marker-end="url(#arrow_12764A)" />
+  <rect x="2905.6" y="1266.0" width="163.2" height="19.0" fill="#FFFFFF" stroke="#12764A" stroke-width="0.9" rx="6" ry="6" />
+  <text x="2991.2" y="1278.1" fill="#12764A" font-family="'Cascadia Mono', 'Consolas', monospace" font-size="11" font-weight="500" text-anchor="middle">Vulkan SPIR-V / Split</text>
+  <path d="M 1044.0 1788.0 L 1044.0 1870.0" fill="none" stroke="#486C00" stroke-width="2.0" marker-end="url(#arrow_486C00)" />
+  <rect x="961.8" y="1800.0" width="177.6" height="19.0" fill="#FFFFFF" stroke="#486C00" stroke-width="0.9" rx="6" ry="6" />
+  <text x="1054.6" y="1812.1" fill="#486C00" font-family="'Cascadia Mono', 'Consolas', monospace" font-size="11" font-weight="500" text-anchor="middle">36-Format Oracle &amp; mmap</text>
+  <path d="M 2398.0 1788.0 L 1720.0 1870.0" fill="none" stroke="#486C00" stroke-width="2.0" marker-end="url(#arrow_486C00)" stroke-dasharray="6,4" />
+  <rect x="2183.7" y="1800.0" width="98.4" height="19.0" fill="#FFFFFF" stroke="#486C00" stroke-width="0.9" rx="6" ry="6" />
+  <text x="2236.9" y="1812.1" fill="#486C00" font-family="'Cascadia Mono', 'Consolas', monospace" font-size="11" font-weight="500" text-anchor="middle">Bit-Exact CI</text>
+  <path d="M 3084.0 1788.0 L 2700.0 1870.0" fill="none" stroke="#06120D" stroke-width="2.0" marker-end="url(#arrow_06120D)" stroke-dasharray="6,4" />
+  <rect x="2933.0" y="1800.0" width="120.0" height="19.0" fill="#FFFFFF" stroke="#06120D" stroke-width="0.9" rx="6" ry="6" />
+  <text x="2997.0" y="1812.1" fill="#06120D" font-family="'Cascadia Mono', 'Consolas', monospace" font-size="11" font-weight="500" text-anchor="middle">bench --compare</text>
+</svg>
