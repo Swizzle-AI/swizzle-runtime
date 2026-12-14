@@ -78,7 +78,7 @@ mod tests {
         assert_eq!(e8m0_half(127), 0.5);
         assert_eq!(e8m0_half(130), 4.0);
         assert_eq!(e8m0_half(1), 2f32.powi(-127));
-        assert_eq!(e8m0_half(0), 2f32.powi(-128));
+        assert_eq!(e8m0_half(0), 2f32.powi(-127) * 0.5);
         assert_eq!(e8m0_half(255), 2f32.powi(127));
     }
 }
