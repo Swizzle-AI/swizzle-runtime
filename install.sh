@@ -1,21 +1,38 @@
 #!/usr/bin/env sh
 set -eu
 
-VERSION="${SWIZZLE_VERSION:-v0.2.0}"
+VERSION="${SWIZZLE_VERSION:-v0.2.1}"
+VER_NUM="${VERSION#v}"
 REPO="Swizzle-AI/swizzle-runtime"
 INSTALL_DIR="${SWIZZLE_INSTALL_DIR:-$HOME/.local/bin}"
 
 OS="$(uname -s)"
 ARCH="$(uname -m)"
 
-if [ "$OS" != "Linux" ] || [ "$ARCH" != "x86_64" ]; then
-    echo "Prebuilt binaries currently target Linux x86_64 (CUDA 12.8)."
-    echo "Build from source on $OS $ARCH with:"
-    echo "  git clone https://github.com/$REPO.git && cd swizzle-runtime && cargo build --release --locked -p swizzle-cli"
-    exit 1
-fi
+case "${OS}:${ARCH}" in
+    Linux:x86_64)
+        TARGET="linux-x86_64"
+        if [ -n "${SWIZZLE_VARIANT:-}" ]; then
+            VARIANT="$SWIZZLE_VARIANT"
+        elif command -v nvidia-smi >/dev/null 2>&1 || [ -e /dev/nvidia0 ]; then
+            VARIANT="cuda"
+        else
+            VARIANT="cpu"
+        fi
+        ;;
+    Darwin:arm64)
+        TARGET="macos-arm64"
+        VARIANT="${SWIZZLE_VARIANT:-cpu}"
+        ;;
+    *)
+        echo "No prebuilt binary for ${OS} ${ARCH}."
+        echo "Build from source with:"
+        echo "  git clone https://github.com/${REPO}.git && cd swizzle-runtime && cargo build --release --locked -p swizzle-cli"
+        exit 1
+        ;;
+esac
 
-ARCHIVE="swizzle-rt-${VERSION}-linux-x86_64-cuda12.8.tar.gz"
+ARCHIVE="swizzle-rt-${VER_NUM}-${TARGET}-${VARIANT}.tar.gz"
 BASE_URL="https://github.com/${REPO}/releases/download/${VERSION}"
 
 TMP_DIR="$(mktemp -d)"
@@ -26,8 +43,14 @@ curl -fsSL "${BASE_URL}/${ARCHIVE}" -o "${TMP_DIR}/${ARCHIVE}"
 
 if command -v sha256sum >/dev/null 2>&1; then
     echo "Verifying SHA256 checksum..."
-    curl -fsSL "${BASE_URL}/SHA256SUMS.txt" -o "${TMP_DIR}/SHA256SUMS.txt"
-    (cd "$TMP_DIR" && sha256sum -c SHA256SUMS.txt --ignore-missing)
+    if curl -fsSL "${BASE_URL}/SHA256SUMS" -o "${TMP_DIR}/SHA256SUMS" 2>/dev/null; then
+        (cd "$TMP_DIR" && sha256sum -c SHA256SUMS --ignore-missing)
+    fi
+elif command -v shasum >/dev/null 2>&1; then
+    echo "Verifying SHA256 checksum..."
+    if curl -fsSL "${BASE_URL}/SHA256SUMS" -o "${TMP_DIR}/SHA256SUMS" 2>/dev/null; then
+        (cd "$TMP_DIR" && grep " ${ARCHIVE}\$" SHA256SUMS | shasum -a 256 -c -)
+    fi
 fi
 
 mkdir -p "$INSTALL_DIR"
@@ -40,7 +63,7 @@ if [ -z "$BIN_PATH" ]; then
 fi
 
 install -m 0755 "$BIN_PATH" "${INSTALL_DIR}/swizzle-rt"
-echo "Installed swizzle-rt to ${INSTALL_DIR}/swizzle-rt"
+echo "Installed swizzle-rt (${TARGET}-${VARIANT}) to ${INSTALL_DIR}/swizzle-rt"
 
 case ":${PATH}:" in
     *":${INSTALL_DIR}:"*) ;;

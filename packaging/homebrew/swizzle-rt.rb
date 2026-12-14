@@ -1,18 +1,18 @@
 class SwizzleRt < Formula
   desc "Exact, high-throughput pure-Rust inference engine for GGUF, Safetensors & .ktc models"
   homepage "https://github.com/Swizzle-AI/swizzle-runtime"
-  version "0.2.0"
+  version "0.2.1"
   license "Apache-2.0"
 
   on_macos do
     if Hardware::CPU.arm?
-      url "https://github.com/Swizzle-AI/swizzle-runtime/releases/download/v0.2.0/swizzle-rt-0.2.0-macos-arm64-cpu.tar.gz"
+      url "https://github.com/Swizzle-AI/swizzle-runtime/releases/download/v0.2.1/swizzle-rt-0.2.1-macos-arm64-cpu.tar.gz"
     end
   end
 
   on_linux do
     if Hardware::CPU.intel?
-      url "https://github.com/Swizzle-AI/swizzle-runtime/releases/download/v0.2.0/swizzle-rt-0.2.0-linux-x86_64-cuda.tar.gz"
+      url "https://github.com/Swizzle-AI/swizzle-runtime/releases/download/v0.2.1/swizzle-rt-0.2.1-linux-x86_64-cuda.tar.gz"
     end
   end
 

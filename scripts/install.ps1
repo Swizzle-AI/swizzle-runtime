@@ -3,20 +3,20 @@
 Installs Swizzle Runtime for the current user on Windows.
 
 .DESCRIPTION
-Downloads a Swizzle Runtime release from GitHub (the full build, which runs on
-NVIDIA GPUs through CUDA, on AMD and Intel GPUs through Vulkan and on the
-CPU; -Cpu takes the smaller CPU-only build), checks it against the release's
-SHA256SUMS, unpacks it into %LOCALAPPDATA%\Programs\swizzle and puts that
-folder on the user's PATH. Needs no administrator rights.
+Downloads a Swizzle Runtime release from GitHub (the full build runs on
+NVIDIA GPUs through CUDA, AMD and Intel GPUs through Vulkan, and CPU;
+-Cpu selects the smaller CPU-only build), checks it against SHA256SUMS,
+unpacks it into %LOCALAPPDATA%\Programs\swizzle and puts that folder on
+the user's PATH. Needs no administrator rights.
 
 .EXAMPLE
 irm https://raw.githubusercontent.com/Swizzle-AI/swizzle-runtime/main/scripts/install.ps1 | iex
 
 .EXAMPLE
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/Swizzle-AI/swizzle-runtime/main/scripts/install.ps1))) -Version 0.1.0 -Cpu
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/Swizzle-AI/swizzle-runtime/main/scripts/install.ps1))) -Version 0.2.1 -Cpu
 #>
 param(
-    # A release such as 0.1.0; the latest by default.
+    # A release such as 0.2.1; the latest by default.
     [string]$Version = '',
     # Install the smaller CPU-only build.
     [switch]$Cpu
@@ -37,9 +37,14 @@ if (-not $Version) {
 }
 $Version = $Version.TrimStart('v')
 
-# the cuda archive is the full build: CUDA, Vulkan and the CPU in one binary
-$variant = if ($Cpu) { 'cpu' } else { 'cuda' }
-$name = "swizzle-$Version-windows-x86_64-$variant"
+if ($Cpu) {
+    $variant = 'cpu'
+} elseif (Get-Command nvidia-smi -ErrorAction SilentlyContinue) {
+    $variant = 'cuda'
+} else {
+    $variant = 'cpu'
+}
+$name = "swizzle-rt-$Version-windows-x86_64-$variant"
 $base = "https://github.com/$repo/releases/download/v$Version"
 
 $tmp = Join-Path ([IO.Path]::GetTempPath()) "swizzle-install-$PID"
@@ -68,8 +73,8 @@ $entries = @($path -split ';' | Where-Object { $_ })
 if ($entries -notcontains $dir) {
     [Environment]::SetEnvironmentVariable('Path', (($entries + $dir) -join ';'), 'User')
     $env:Path = "$env:Path;$dir"
-    Write-Host "Added $dir to your PATH; new terminals will find swizzle."
+    Write-Host "Added $dir to your PATH; new terminals will find swizzle-rt."
 }
 
-& (Join-Path $dir 'swizzle.exe') --version
-Write-Host "Installed in $dir. Try: swizzle doctor"
+& (Join-Path $dir 'swizzle-rt.exe') --version
+Write-Host "Installed in $dir. Try: swizzle-rt doctor"

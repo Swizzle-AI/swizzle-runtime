@@ -8,7 +8,7 @@
 
 | Dimension | Verified Result |
 | :--- | :--- |
-| **Packaging & Footprint** | Single pure-Rust static binary (~`5.6 MB`), zero Python, dynamic `nvcuda` / `vulkan-1` loading, `34 ms` cold load on NVIDIA L4, minimal `deploy/Dockerfile.scratch` container |
+| **Packaging & Footprint** | Pure-Rust static binary (`7.6 MB` CPU / `54 MB` CUDA+Vulkan `sm_75..sm_120` fatbin), zero Python, dynamic `nvcuda` / `vulkan-1` loading, `34 ms` cold load on NVIDIA L4, minimal `deploy/Dockerfile.scratch` container |
 | **Model & Quantization Coverage** | **10 model families** (Llama/Qwen2/3/Mistral, Qwen 3.5 Gated DeltaNet + MoE + MTP, LFM2/3 ShortConv, Gemma 2/3/4, Granite/Falcon-H1 Mamba-2, BERT/Gemma-Embed) & **36 GGUF tensor formats** |
 | **Low-Level Kernel Engineering** | Zero-padding XOR SMEM swizzle (`b ^ ((r & 7) << 4)`, 0 bank conflicts, `-9.1%` SMEM), IEEE-754 `0x4B400000` `I2F`-free Tensor Core accumulators, `TreeSum<K>` batch-invariant reductions, Planar SoA 16B `int4` GPU layout, `85%–97%` exact `Shortlist` `lm_head` pruning |
 | **Fast-Apply Code Editing (`edit256`)** | **`5.04x`** on NVIDIA L4 (`270.96 tok/s`), **`3.46x`** on Soket AI `pragna-1b` CPU, **`+37.7%`** vs `llama.cpp` on Ryzen 7 CPU (`Qwen3-0.6B-Q8_0`), all with `edit_identical: yes` |

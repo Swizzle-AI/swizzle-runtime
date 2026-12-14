@@ -63,17 +63,19 @@ Read the full first-principles architecture paper and code breakdown in **[`docs
 
 ### One-Command Install
 
-**Linux x86_64 (CUDA 12.8):**
+**Linux x86_64 (auto-detects CUDA or CPU) & macOS Apple Silicon (`arm64`):**
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/Swizzle-AI/swizzle-runtime/main/install.sh | sh
 ```
 
-**Windows x86_64 (PowerShell):**
+**Windows x86_64 (PowerShell, auto-detects CUDA or CPU):**
 
 ```powershell
 irm https://raw.githubusercontent.com/Swizzle-AI/swizzle-runtime/main/install.ps1 | iex
 ```
+
+*(Override auto-detection with `SWIZZLE_VARIANT=cpu` or `SWIZZLE_VARIANT=cuda`.)*
 
 ### Run with Docker (GHCR)
 
@@ -137,7 +139,10 @@ swizzle-rt bench path/to/model.gguf --device cuda
   - **OpenAI Predicted Outputs (`prediction` / Fast-Apply 5.04x Code Edits)**: Pass `"prediction": {"type": "content", "content": "<existing file>"}` on `/v1/chat/completions` or `/v1/completions` to zero-cost seed the `RAD-1` 262k-token suffix-automaton session drafter (`X-Swizzle-Prediction-Seed-Tokens` header & `swizzle:prediction_seed_tokens_total` metric).
   - **Deterministic Structured Outputs (`response_format` JSON Schema & `tools`)**: Compiled byte-trie DFA grammar masking (`response_format: {"type": "json_schema", ...}`, `nullable`, `strict`, `email`/`uri`/`ipv4`/`uuid`/`date-time`, and `tool_choice: "required"`) with full `RAD-1` speculative tree verification (`score_tree`).
   - **W3C Distributed Tracing (`traceparent`) & Cryptographic Audit Binding**: Propagates incoming `traceparent`, `X-Trace-Id`, and `X-Request-Id` headers and binds cryptographic inference receipts (`receipt: true`) to the trace ID in `X-Swizzle-Audit-Token = BLAKE3(trace_id || ":" || receipt_blake3)`.
-- **Enterprise Observability & Kubernetes Probes**: Prometheus `/metrics` exposing both `swizzle:*` and `llamacpp:*` namespaces (`swizzle:requests_total`, `swizzle:prediction_seed_tokens_total`, `swizzle:predicted_tokens_seconds`) plus unauthenticated `/health/live` and `/health/ready` probes ([`deploy/k8s/swizzle-enterprise.yaml`](deploy/k8s/swizzle-enterprise.yaml)).
+- **Deterministic GRPO / RL Rollouts & Cryptographic Verification**:
+  - `POST /v1/rl/rollout` (native cross-prompt `Convoy` batched GRPO trajectories with `BLAKE3` per-trajectory seeds, exact per-token `logprobs`, smart prefix priming, and **`0.0` max `|Δ logprob|`** across `1-slot` vs `4-slot` CUDA) — pluggable into `verl`, `TRL`, and `OpenRLHF` via `swizzle.rl.GRPORolloutWorker` ([RL Rollout Guide](docs/src/rl-rollout.md)).
+  - `POST /v1/receipts/verify` (Ed25519 signature verification + optional live `rerun: true` bit-exact replay audit).
+- **Enterprise Observability & Kubernetes Probes**: Prometheus `/metrics` exposing both `swizzle:*` and `llamacpp:*` namespaces (`swizzle:requests_total`, `swizzle:rl_rollouts_total`, `swizzle:prediction_seed_tokens_total`, `swizzle:predicted_tokens_seconds`) plus unauthenticated `/health/live` and `/health/ready` probes ([`deploy/k8s/swizzle-enterprise.yaml`](deploy/k8s/swizzle-enterprise.yaml) and [`deploy/Dockerfile.scratch`](deploy/Dockerfile.scratch)).
 - **llama.cpp `llama-server` API**: `/completion`, `/tokenize`, `/detokenize`, `/props`, `/slots`
 - **Ollama API**: `/api/chat`, `/api/generate`, `/api/tags`, `/api/ps`, `/api/show`, `/api/version`
 - **Swizzle Ecosystem Integration**: Designed to sit directly behind [`swizzle-gateway`](https://github.com/Swizzle-AI/swizzle-gateway), [`swizzle-router`](https://github.com/Swizzle-AI/swizzle-router), and [`swizzle-python-sdk`](https://github.com/Swizzle-AI/swizzle-python-sdk).
@@ -183,7 +188,7 @@ Measured back-to-back on an **AMD Ryzen 7 170** (16 logical / 8 physical cores) 
 | `LFM3-1.7B-Q4_K_M.gguf` | CPU | `tg128` | 16.15 | 18.06 | +11.8% | ITL p50/p95/p99: 55.85 / 79.38 / 97.39 ms |
 | `LFM3-1.7B-Q4_K_M.gguf` | CPU | `edit256` | 83.87 | 82.25 | -1.9% | `edit_identical: yes` |
 
-See [docs/src/benchmarks.md](docs/src/benchmarks.md) for methodology, latency percentiles, and reproduction instructions.
+See [benchmarks/SWIZZLE_ACHIEVEMENTS_AND_BENCHMARKS.md](benchmarks/SWIZZLE_ACHIEVEMENTS_AND_BENCHMARKS.md) (including **Soket AI `pragna-1b` Indic benchmarks**: `+16.5%` Q8_0 prefill, `-17.5%` peak GPU power, `2.59x–3.26x` `edit256`, and **`0 / 1,536` diffs / `0.0` `|Δ logprob|`** live CUDA GRPO rollouts) and [docs/src/benchmarks.md](docs/src/benchmarks.md) for methodology and reproduction instructions.
 
 ### Community Hardware Leaderboard
 

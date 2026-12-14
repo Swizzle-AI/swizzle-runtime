@@ -14,6 +14,7 @@
     - [llama.cpp flags](llama-flags.md)
 - [Server API](server.md)
     - [Client compatibility](clients.md)
+    - [RL Rollout Worker](rl-rollout.md)
 - [Models and formats](models.md)
 - [Devices and offload](devices.md)
 - [Python, C and Rust](bindings.md)

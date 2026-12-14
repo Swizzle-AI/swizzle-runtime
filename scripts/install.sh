@@ -1,14 +1,14 @@
 #!/bin/sh
-# Installs Swizzle Runtime for the current user on Linux x86-64.
+# Installs Swizzle Runtime for the current user on Linux x86-64 or macOS arm64.
 #
-# Downloads a Swizzle Runtime release from GitHub (the full build, which runs on
-# NVIDIA GPUs through CUDA, on AMD and Intel GPUs through Vulkan and on the
-# CPU; --cpu takes the smaller CPU-only build), checks it against the
-# release's SHA256SUMS and installs it into ~/.local/bin, with its C library
-# and header in ~/.local/lib and ~/.local/include. Needs no root.
+# Downloads a Swizzle Runtime release from GitHub (the full build on Linux runs
+# on NVIDIA GPUs through CUDA, AMD/Intel GPUs through Vulkan, and CPU; --cpu
+# selects the smaller CPU-only build), checks it against SHA256SUMS, and installs
+# `swizzle-rt` into ~/.local/bin with its C library and header in ~/.local/lib
+# and ~/.local/include. Needs no root.
 #
 #   curl -fsSL https://raw.githubusercontent.com/Swizzle-AI/swizzle-runtime/main/scripts/install.sh | sh
-#   curl -fsSL .../install.sh | sh -s -- --version 0.1.0 --cpu
+#   curl -fsSL .../scripts/install.sh | sh -s -- --version 0.2.1 --cpu
 set -eu
 
 repo=Swizzle-AI/swizzle-runtime
@@ -35,8 +35,27 @@ fail() {
     exit 1
 }
 
-[ "$(uname -s)" = Linux ] || fail "this script is for Linux; on Windows use install.ps1"
-[ "$(uname -m)" = x86_64 ] || fail "Swizzle Runtime is built for x86-64, not $(uname -m)"
+os="$(uname -s)"
+arch="$(uname -m)"
+case "${os}:${arch}" in
+    Linux:x86_64)
+        target="linux-x86_64"
+        if [ -z "$variant" ]; then
+            if command -v nvidia-smi >/dev/null 2>&1 || [ -e /dev/nvidia0 ]; then
+                variant=cuda
+            else
+                variant=cpu
+            fi
+        fi
+        ;;
+    Darwin:arm64)
+        target="macos-arm64"
+        variant=cpu
+        ;;
+    *)
+        fail "no prebuilt binary for ${os} ${arch}; build from source with cargo build --release --locked -p swizzle-cli"
+        ;;
+esac
 
 if command -v curl >/dev/null 2>&1; then
     fetch() { curl -fsSL "$1" -o "$2"; }
@@ -64,12 +83,9 @@ if [ -z "$version" ]; then
 fi
 version="${version#v}"
 
-# the cuda archive is the full build: CUDA, Vulkan and the CPU in one binary
-[ -n "$variant" ] || variant=cuda
-
-name="swizzle-${version}-linux-x86_64-${variant}"
+name="swizzle-rt-${version}-${target}-${variant}"
 base="https://github.com/$repo/releases/download/v${version}"
-echo "Downloading Swizzle Runtime ${version} (${variant} build)"
+echo "Downloading Swizzle Runtime ${version} (${target}-${variant})"
 fetch "$base/$name.tar.gz" "$tmp/$name.tar.gz"
 fetch "$base/SHA256SUMS" "$tmp/SHA256SUMS"
 
@@ -80,13 +96,13 @@ actual=$(sha256 "$tmp/$name.tar.gz")
 
 tar -xzf "$tmp/$name.tar.gz" -C "$tmp"
 mkdir -p "$prefix/bin" "$prefix/lib" "$prefix/include"
-install -m 755 "$tmp/$name/swizzle" "$prefix/bin/swizzle"
+install -m 755 "$tmp/$name/swizzle-rt" "$prefix/bin/swizzle-rt"
 cp "$tmp/$name/lib/"* "$prefix/lib/"
 cp "$tmp/$name/include/"* "$prefix/include/"
 
-"$prefix/bin/swizzle" --version
+"$prefix/bin/swizzle-rt" --version
 case ":${PATH}:" in
     *":$prefix/bin:"*) ;;
     *) echo "Add $prefix/bin to your PATH, for example: echo 'export PATH=\"\$HOME/.local/bin:\$PATH\"' >> ~/.profile" ;;
 esac
-echo "Installed in $prefix/bin. Try: swizzle doctor"
+echo "Installed in $prefix/bin. Try: swizzle-rt doctor"

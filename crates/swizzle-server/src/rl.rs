@@ -135,6 +135,12 @@ fn validate_rollout_request(req: &RolloutRequest) -> Result<(), ApiError> {
     Ok(())
 }
 
+struct PreparedPrompt {
+    ids: Vec<u32>,
+    prompt: Prompt,
+    input_val: Value,
+}
+
 struct TrajectoryResult {
     json: Value,
     prompt_tokens: usize,
@@ -145,13 +151,14 @@ struct TrajectoryResult {
 fn run_one_trajectory(
     engine: &Engine,
     req: &RolloutRequest,
-    encoded_ids: &[u32],
-    prompt_obj: &Prompt,
-    input_val: &Value,
+    prepared: &PreparedPrompt,
     base_seed: u64,
     prompt_idx: usize,
     group_idx: usize,
 ) -> Result<TrajectoryResult, ApiError> {
+    let encoded_ids = &prepared.ids;
+    let prompt_obj = &prepared.prompt;
+    let input_val = &prepared.input_val;
     let traj_seed = derive_trajectory_seed(base_seed, prompt_idx, group_idx);
     let mut sampling = engine.default_sampling().clone();
     if let Some(t) = req.temperature {
@@ -279,17 +286,25 @@ pub(crate) fn handle_rollout(
         req.prompt_ids.len()
     };
 
-    let prepared: Vec<(Vec<u32>, Prompt, Value)> = (0..num_prompts)
+    let prepared: Vec<PreparedPrompt> = (0..num_prompts)
         .map(|prompt_idx| {
             if !req.prompts.is_empty() {
                 let text = req.prompts[prompt_idx].clone();
                 let ids = engine.encode(&text);
-                let val = Value::String(text.clone());
-                (ids, Prompt::raw(text), val)
+                let input_val = Value::String(text.clone());
+                PreparedPrompt {
+                    ids,
+                    prompt: Prompt::raw(text),
+                    input_val,
+                }
             } else {
                 let ids = req.prompt_ids[prompt_idx].clone();
-                let val = json!(ids);
-                (ids, Prompt::raw(String::new()), val)
+                let input_val = json!(ids);
+                PreparedPrompt {
+                    ids,
+                    prompt: Prompt::raw(String::new()),
+                    input_val,
+                }
             }
         })
         .collect();
@@ -299,8 +314,8 @@ pub(crate) fn handle_rollout(
 
     let mut phase1_tasks: Vec<(usize, usize)> = Vec::new();
     let mut phase2_tasks: Vec<(usize, usize)> = Vec::new();
-    for (p_idx, (ids, _, _)) in prepared.iter().enumerate() {
-        if req.group_size > 1 && ids.len() >= PREFIX_PRIME_MIN_TOKENS {
+    for (p_idx, item) in prepared.iter().enumerate() {
+        if req.group_size > 1 && item.ids.len() >= PREFIX_PRIME_MIN_TOKENS {
             phase1_tasks.push((p_idx, 0));
             for g_idx in 1..req.group_size {
                 phase2_tasks.push((p_idx, g_idx));
@@ -320,9 +335,13 @@ pub(crate) fn handle_rollout(
         }
         if total_slots <= 1 || tasks.len() == 1 {
             for &(p_idx, g_idx) in tasks {
-                let (ids, prompt_obj, input_val) = &prepared[p_idx];
                 let res = run_one_trajectory(
-                    engine, req_ref(&req), ids, prompt_obj, input_val, base_seed, p_idx, g_idx,
+                    engine,
+                    req_ref(&req),
+                    &prepared[p_idx],
+                    base_seed,
+                    p_idx,
+                    g_idx,
                 )?;
                 flat_results[p_idx * req.group_size + g_idx] = Some(res);
             }
@@ -345,9 +364,13 @@ pub(crate) fn handle_rollout(
                         break;
                     }
                     let (p_idx, g_idx) = tasks[idx];
-                    let (ids, prompt_obj, input_val) = &prepared[p_idx];
                     match run_one_trajectory(
-                        engine, &req, ids, prompt_obj, input_val, base_seed, p_idx, g_idx,
+                        engine,
+                        &req,
+                        &prepared[p_idx],
+                        base_seed,
+                        p_idx,
+                        g_idx,
                     ) {
                         Ok(res) => {
                             out_slots.lock().unwrap()[p_idx * req.group_size + g_idx] = Some(res);
@@ -380,7 +403,7 @@ pub(crate) fn handle_rollout(
     let mut total_output_tokens = 0usize;
 
     let mut flat_iter = flat_results.into_iter();
-    for (prompt_idx, (ids, _, _)) in prepared.iter().enumerate() {
+    for (prompt_idx, item) in prepared.iter().enumerate() {
         let mut trajectories = Vec::with_capacity(req.group_size);
         for _ in 0..req.group_size {
             if let Some(res) = flat_iter.next().flatten() {
@@ -393,7 +416,7 @@ pub(crate) fn handle_rollout(
         }
         groups.push(json!({
             "prompt_index": prompt_idx,
-            "prompt_tokens": ids.len(),
+            "prompt_tokens": item.ids.len(),
             "trajectories": trajectories,
         }));
     }
@@ -451,10 +474,7 @@ pub(crate) fn handle_rollout(
             "X-Swizzle-RL-Prefix-Cache-Hit-Ratio",
             format!("{prefix_cache_hit_ratio:.4}"),
         ),
-        (
-            "X-Swizzle-RL-Tokens-Per-Sec",
-            format!("{rollout_tok_s:.2}"),
-        ),
+        ("X-Swizzle-RL-Tokens-Per-Sec", format!("{rollout_tok_s:.2}")),
     ];
     trace.append_headers(&mut headers);
     send_json_with_headers(out, &body, &headers)
@@ -476,8 +496,8 @@ pub(crate) fn handle_verify_receipt(
     body: &[u8],
     out: &mut impl Write,
 ) -> Result<(), ApiError> {
-    let raw: Value =
-        serde_json::from_slice(body).map_err(|e| ApiError::invalid(format!("invalid JSON: {e}")))?;
+    let raw: Value = serde_json::from_slice(body)
+        .map_err(|e| ApiError::invalid(format!("invalid JSON: {e}")))?;
 
     let (receipt_val, rerun) = if raw.get("receipt").is_some_and(Value::is_object) {
         let req: VerifyReceiptRequest = serde_json::from_value(raw)

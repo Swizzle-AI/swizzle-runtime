@@ -1180,7 +1180,7 @@ checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
 
 [[package]]
 name = "swizzle"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "serde_json",
  "swizzle-gguf",
@@ -1192,14 +1192,14 @@ dependencies = [
 
 [[package]]
 name = "swizzle-capi"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "swizzle",
 ]
 
 [[package]]
 name = "swizzle-cli"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "clap",
  "ctrlc",
@@ -1224,7 +1224,7 @@ dependencies = [
 
 [[package]]
 name = "swizzle-cpu"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "half",
  "rayon",
@@ -1233,7 +1233,7 @@ dependencies = [
 
 [[package]]
 name = "swizzle-cuda"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "half",
  "libloading",
@@ -1243,7 +1243,7 @@ dependencies = [
 
 [[package]]
 name = "swizzle-gguf"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "memmap2",
  "swizzle-quant",
@@ -1252,7 +1252,7 @@ dependencies = [
 
 [[package]]
 name = "swizzle-grammar"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "serde_json",
  "swizzle-gguf",
@@ -1262,7 +1262,7 @@ dependencies = [
 
 [[package]]
 name = "swizzle-ktc"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "blake3",
  "ed25519-dalek",
@@ -1276,7 +1276,7 @@ dependencies = [
 
 [[package]]
 name = "swizzle-models"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "half",
  "rayon",
@@ -1290,14 +1290,14 @@ dependencies = [
 
 [[package]]
 name = "swizzle-quant"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "half",
 ]
 
 [[package]]
 name = "swizzle-server"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "blake3",
  "minijinja",
@@ -1317,7 +1317,7 @@ dependencies = [
 
 [[package]]
 name = "swizzle-tokenizer"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "swizzle-gguf",
  "unicode-general-category",
@@ -1326,7 +1326,7 @@ dependencies = [
 
 [[package]]
 name = "swizzle-vision"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "half",
  "image",
@@ -1341,7 +1341,7 @@ dependencies = [
 
 [[package]]
 name = "swizzle-vulkan"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "ash",
  "half",

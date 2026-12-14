@@ -1,6 +1,6 @@
 # Install
 
-Swizzle Runtime runs on Windows 10 and 11 and on Linux, on x86-64. Pick one way to
+Swizzle Runtime runs on Windows 10 and 11 (`x86_64`), Linux (`x86_64`), and macOS Apple Silicon (`arm64`). Pick one way to
 install it.
 
 ## Install script
@@ -13,11 +13,10 @@ irm https://raw.githubusercontent.com/Swizzle-AI/swizzle-runtime/main/scripts/in
 curl -fsSL https://raw.githubusercontent.com/Swizzle-AI/swizzle-runtime/main/scripts/install.sh | sh
 ```
 
-The scripts download the latest release (the full build, which runs on NVIDIA
-GPUs through CUDA, on AMD and Intel GPUs through Vulkan and on the CPU), check it against the release's `SHA256SUMS` and install it for the
+The scripts auto-detect NVIDIA GPUs (falling back to the smaller CPU build when no GPU is present), check against the release's `SHA256SUMS` and install `swizzle-rt` for the
 current user: into `%LOCALAPPDATA%\Programs\swizzle`, put on the user `PATH`, on
-Windows, and into `~/.local/bin` on Linux. `-Version 0.1.0` / `--version 0.1.0`
-picks a release and `-Cpu` / `--cpu` the smaller CPU-only build.
+Windows, and into `~/.local/bin` on Linux and macOS. `-Version 0.2.1` / `--version 0.2.1`
+picks a release and `-Cpu` / `--cpu` forces the smaller CPU-only build.
 
 ## Release binaries
 
@@ -26,37 +25,38 @@ take the archive for your system:
 
 | Archive | For |
 |---|---|
-| `swizzle-<version>-windows-x86_64-cuda.zip` | Windows, with NVIDIA GPU support |
-| `swizzle-<version>-windows-x86_64-cpu.zip` | Windows, CPU only |
-| `swizzle-<version>-linux-x86_64-cuda.tar.gz` | Linux, with NVIDIA GPU support |
-| `swizzle-<version>-linux-x86_64-cpu.tar.gz` | Linux, CPU only |
+| `swizzle-rt-<version>-windows-x86_64-cuda.zip` | Windows, with NVIDIA GPU support |
+| `swizzle-rt-<version>-windows-x86_64-cpu.zip` | Windows, CPU only |
+| `swizzle-rt-<version>-linux-x86_64-cuda.tar.gz` | Linux, with NVIDIA GPU support |
+| `swizzle-rt-<version>-linux-x86_64-cpu.tar.gz` | Linux, CPU only |
+| `swizzle-rt-<version>-macos-arm64-cpu.tar.gz` | macOS Apple Silicon, CPU only |
 
 The `cuda` archives also run on machines without a GPU, on the CPU; they are
 the right choice unless you want the smallest download. They need only the
 NVIDIA driver, not the CUDA toolkit.
 
-Each archive holds the `swizzle` binary, the C library and header
+Each archive holds the `swizzle-rt` binary, the C library and header
 (`lib/`, `include/`), the license files and a `SHA256SUMS` of its contents.
 The release also has a `SHA256SUMS` for the archives themselves. Check the
 download before you unpack it:
 
 ```sh
-# Linux
+# Linux / macOS
 sha256sum -c SHA256SUMS --ignore-missing
-tar -xzf swizzle-0.1.0-linux-x86_64-cuda.tar.gz
-sudo install swizzle-0.1.0-linux-x86_64-cuda/swizzle /usr/local/bin/
+tar -xzf swizzle-rt-0.2.1-linux-x86_64-cuda.tar.gz
+sudo install swizzle-rt-0.2.1-linux-x86_64-cuda/swizzle-rt /usr/local/bin/
 ```
 
 ```powershell
 # Windows (PowerShell): compare the hash with the line in SHA256SUMS
-Get-FileHash .\swizzle-0.1.0-windows-x86_64-cuda.zip -Algorithm SHA256
-Expand-Archive .\swizzle-0.1.0-windows-x86_64-cuda.zip -DestinationPath $env:LOCALAPPDATA\Programs
+Get-FileHash .\swizzle-rt-0.2.1-windows-x86_64-cuda.zip -Algorithm SHA256
+Expand-Archive .\swizzle-rt-0.2.1-windows-x86_64-cuda.zip -DestinationPath $env:LOCALAPPDATA\Programs
 ```
 
 Then put the unpacked folder on your `PATH` and check:
 
 ```sh
-swizzle --version
+swizzle-rt --version
 ```
 
 On Windows, SmartScreen may warn about a new download the first time you run

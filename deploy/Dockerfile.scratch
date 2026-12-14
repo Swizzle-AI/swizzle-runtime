@@ -1,19 +1,25 @@
-# Minimal production container for Swizzle Runtime (`swizzle-rt`)
-# Zero Python, dynamic CUDA/Vulkan loading, <15 MB final image for Indian & enterprise VPCs.
+# Minimal distroless container for Swizzle Runtime (`swizzle-rt`)
+# Zero Python, dynamic CUDA/Vulkan loading.
 #
-# Build:
+# CPU build (~7.6 MB binary, minimal distroless runtime):
 #   docker build -f deploy/Dockerfile.scratch -t swizzle-rt:latest .
+# Full CUDA + Vulkan fatbin build (~54 MB binary):
+#   docker build -f deploy/Dockerfile.scratch --build-arg FEATURES="" -t swizzle-rt:cuda .
 # Run:
-#   docker run --rm -p 8080:8080 -v /models:/models:ro swizzle-rt:latest \
+#   docker run --rm -p 8080:8080 -v "$PWD/models:/models:ro" swizzle-rt:latest \
 #     serve /models/model.gguf --host 0.0.0.0 --port 8080
 
-FROM rust:1.91-bookworm AS builder
+FROM rust:1.96-bookworm AS builder
+ARG FEATURES=--no-default-features
 WORKDIR /src
-COPY . .
-RUN cargo build --release --locked -p swizzle-cli --bin swizzle-rt
+# Copy manifests and crates only so rust-toolchain.toml does not trigger an extra download.
+COPY Cargo.toml Cargo.lock ./
+COPY crates crates
+RUN cargo build --release --locked -p swizzle-cli ${FEATURES}
 
 FROM gcr.io/distroless/cc-debian12:nonroot
 COPY --from=builder /src/target/release/swizzle-rt /usr/local/bin/swizzle-rt
+COPY LICENSE NOTICE README.md /usr/share/doc/swizzle-runtime/
 EXPOSE 8080
 ENTRYPOINT ["/usr/local/bin/swizzle-rt"]
 CMD ["serve", "--host", "0.0.0.0", "--port", "8080"]

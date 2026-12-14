@@ -6,6 +6,30 @@ the rules in [Versioning](https://swizzle-ai.github.io/swizzle-runtime/versionin
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-14
+
+### Server, RL & Observability
+
+- Deterministic batched GRPO RL rollout API (`POST /v1/rl/rollout`) with `Convoy`
+  parallel slot fan-out, `>=128`-token `Warm Start` prefix priming, `BLAKE3`
+  per-trajectory seeds, exact `logprobs`, and `Ed25519` receipts.
+- Cryptographic verification endpoint (`POST /v1/receipts/verify`, including
+  optional live `rerun: true` replay checks).
+- Expanded Prometheus `/metrics` (`swizzle:rl_rollouts_total`,
+  `swizzle:rl_rollout_tokens_total`, prefix cache hits).
+- Zero-dependency Python adapter (`swizzle.rl.GRPORolloutWorker`) compatible
+  with `verl`, `TRL`, and `OpenRLHF`.
+
+### Packaging & Releases
+
+- Enabled release symbol stripping (`strip = "symbols"`) for `7.6 MB` CPU /
+  `54 MB` CUDA+Vulkan binaries and fixed `deploy/Dockerfile.scratch`.
+- Fixed macOS Apple Silicon (`macos-15`, `libswizzle_capi.dylib`, `shasum -a 256`)
+  in `.github/workflows/release.yml`.
+- Updated `install.sh`, `install.ps1`, `scripts/install.sh`,
+  `scripts/install.ps1`, and Homebrew formula for `swizzle-rt` v0.2.1 with
+  GPU auto-detection and `SHA256SUMS` verification.
+
 ### Models
 
 - Gemma 4 (`gemma4`) on the CPU and CUDA, with images through its `gemma4v`
