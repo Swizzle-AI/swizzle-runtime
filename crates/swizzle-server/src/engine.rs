@@ -92,6 +92,8 @@ pub struct Request {
     pub stop: Vec<String>,
     /// Output must match this grammar.
     pub grammar: Option<Arc<Grammar>>,
+    /// Do not stop on EOS / end-of-turn tokens; run until `max_tokens` or context full.
+    pub ignore_eos: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -131,6 +133,13 @@ pub struct Completion {
     pub output_ids: Vec<u32>,
 }
 
+/// Optional session routing hints from `X-Session-ID` / `X-Parent-Session-ID`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct SessionHint<'s> {
+    pub session_id: Option<&'s str>,
+    pub parent_session_id: Option<&'s str>,
+}
+
 /// One loaded model: its tokenizer and chat template, and the backends that
 /// run it. Each request takes a free backend, one that has run the start of
 /// its prompt if there is one, and waits for one when all are busy.
@@ -150,6 +159,8 @@ pub struct Engine<'a> {
     slots: usize,
     /// Idle backends with their slot ids.
     free: Mutex<Vec<(usize, Box<dyn Backend + 'a>)>>,
+    /// Last `X-Session-ID` served on each slot, for session-affinity routing.
+    slot_sessions: Mutex<Vec<Option<String>>>,
     stats: Stats,
     freed: Condvar,
     /// Requests waiting for a backend, which running ahead gives way to.
@@ -220,6 +231,7 @@ impl<'a> Engine<'a> {
             info: ModelInfo::new(gguf),
             slots: 1,
             free: Mutex::new(vec![(0, backend)]),
+            slot_sessions: Mutex::new(vec![None]),
             stats: Stats::new(1),
             freed: Condvar::new(),
             waiting: AtomicUsize::new(0),
@@ -270,6 +282,10 @@ impl<'a> Engine<'a> {
         let first = free.len();
         free.extend(more.into_iter().enumerate().map(|(i, b)| (first + i, b)));
         self.slots = free.len();
+        self.slot_sessions
+            .get_mut()
+            .unwrap_or_else(PoisonError::into_inner)
+            .resize(self.slots, None);
         self.stats.resize(self.slots);
         self
     }
@@ -304,7 +320,7 @@ impl<'a> Engine<'a> {
         if ids.is_empty() {
             return 0;
         }
-        self.on_backend(&ids, |_, backend| {
+        self.on_backend(&ids, SessionHint::default(), |_, backend| {
             backend.observe_prediction(&ids);
         });
         self.stats.record_prediction_seed(ids.len());
@@ -343,8 +359,15 @@ impl<'a> Engine<'a> {
         self.free.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
-    /// Runs `f` on a free backend, the one that reuses most of `prompt`.
-    fn on_backend<T>(&self, prompt: &[u32], f: impl FnOnce(usize, &mut dyn Backend) -> T) -> T {
+    /// Runs `f` on a free backend, the one that reuses most of `prompt`
+    /// (with `session` affinity as tie-breaker and avoiding evicting another
+    /// active session's hot slot when a cold slot is free).
+    fn on_backend<T>(
+        &self,
+        prompt: &[u32],
+        session: SessionHint<'_>,
+        f: impl FnOnce(usize, &mut dyn Backend) -> T,
+    ) -> T {
         self.waiting.fetch_add(1, Ordering::SeqCst);
         let mut free = self.lock_free();
         while free.is_empty() {
@@ -354,7 +377,7 @@ impl<'a> Engine<'a> {
                 .unwrap_or_else(PoisonError::into_inner);
         }
         self.waiting.fetch_sub(1, Ordering::SeqCst);
-        self.on_free(free, prompt, f)
+        self.on_free(free, prompt, session, f)
     }
 
     /// [`Engine::on_backend`] that gives way to every request: `None` once
@@ -371,7 +394,7 @@ impl<'a> Engine<'a> {
                 return None;
             }
             if !free.is_empty() {
-                return Some(self.on_free(free, prompt, f));
+                return Some(self.on_free(free, prompt, SessionHint::default(), f));
             }
             free = self
                 .freed
@@ -384,13 +407,41 @@ impl<'a> Engine<'a> {
         &self,
         mut free: MutexGuard<'_, Vec<(usize, Box<dyn Backend + 'a>)>>,
         prompt: &[u32],
+        session: SessionHint<'_>,
         f: impl FnOnce(usize, &mut dyn Backend) -> T,
     ) -> T {
-        let best = (0..free.len())
-            .max_by_key(|&i| free[i].1.reuses(prompt))
-            .expect("a free backend");
+        let best = {
+            let sessions = self
+                .slot_sessions
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner);
+            (0..free.len())
+                .max_by_key(|&i| {
+                    let (slot_id, ref backend) = free[i];
+                    let reuse = backend.reuses(prompt);
+                    let slot_sess = sessions.get(slot_id).and_then(Option::as_deref);
+                    let affinity = match (slot_sess, session.session_id, session.parent_session_id)
+                    {
+                        (Some(s), Some(id), _) if s == id => 2u8,
+                        (Some(s), _, Some(pid)) if s == pid => 1u8,
+                        _ => 0u8,
+                    };
+                    let cold = u8::from(slot_sess.is_none());
+                    (reuse, affinity, cold)
+                })
+                .expect("a free backend")
+        };
         let backend = free.swap_remove(best);
         drop(free);
+        if let Some(id) = session.session_id {
+            let mut sessions = self
+                .slot_sessions
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner);
+            if let Some(slot) = sessions.get_mut(backend.0) {
+                *slot = Some(id.to_owned());
+            }
+        }
         // Returns the backend even when `f` panics, as a lost client does
         // not take a slot with it.
         struct Back<'e, 'a>(&'e Engine<'a>, Option<(usize, Box<dyn Backend + 'a>)>);
@@ -524,6 +575,11 @@ impl<'a> Engine<'a> {
         self.complete_with_logprobs(prompt, request, None, on_delta)
     }
 
+    /// Encodes `text` the same way [`Engine::complete`] does.
+    pub fn encode_prompt(&self, text: &str) -> Vec<u32> {
+        self.encode(text)
+    }
+
     /// [`Engine::complete`] that also records in `logprobs` the
     /// log-probability of each generated token, up to the delta's token
     /// count when `on_delta` is called and of exactly the completion's
@@ -543,9 +599,30 @@ impl<'a> Engine<'a> {
     /// encoded; `prompt` only gives the images, reasoning and tools.
     pub fn complete_tokens(
         &self,
+        ids: Vec<u32>,
+        prompt: &Prompt,
+        request: &Request,
+        logprobs: Option<&Logprobs>,
+        on_delta: &mut dyn FnMut(&Split, usize) -> bool,
+    ) -> Result<Completion, RequestError> {
+        self.complete_tokens_routed(
+            ids,
+            prompt,
+            request,
+            SessionHint::default(),
+            logprobs,
+            on_delta,
+        )
+    }
+
+    /// [`Engine::complete_tokens`] with optional `X-Session-ID` / `X-Parent-Session-ID`
+    /// affinity hints for multi-agent slot scheduling.
+    pub fn complete_tokens_routed(
+        &self,
         mut ids: Vec<u32>,
         prompt: &Prompt,
         request: &Request,
+        session: SessionHint<'_>,
         logprobs: Option<&Logprobs>,
         on_delta: &mut dyn FnMut(&Split, usize) -> bool,
     ) -> Result<Completion, RequestError> {
@@ -600,15 +677,20 @@ impl<'a> Engine<'a> {
             })
         });
         let sampling = self.with_breakers(&request.sampling);
+        let stop_tokens: &[u32] = if request.ignore_eos {
+            &[]
+        } else {
+            &self.stop_tokens
+        };
         let job = Job {
             sampling: &sampling,
             max_tokens,
-            stop_tokens: &self.stop_tokens,
+            stop_tokens,
             grammar: request.grammar.as_deref().zip(vocab),
             images: &images,
             logprobs,
         };
-        let timings = self.on_backend(&ids, |slot, backend| {
+        let timings = self.on_backend(&ids, session, |slot, backend| {
             self.stats
                 .start(slot, request, prompt.text.clone(), max_tokens);
             let timings = backend.generate(&ids, &job, &mut |tokens| {
@@ -617,11 +699,20 @@ impl<'a> Engine<'a> {
                 for &t in tokens {
                     generated += 1;
                     output_ids.push(t);
-                    if self.stop_tokens.contains(&t) {
+                    if !request.ignore_eos && self.stop_tokens.contains(&t) {
                         finish = Finish::Stop;
                         return false;
                     }
-                    let (text, hit) = stops.push(&decoder.push(t));
+                    let mut decoded = decoder.push(t);
+                    if request.ignore_eos && self.stop_tokens.contains(&t) && decoded.is_empty() {
+                        let piece = self.tokenizer.piece(t);
+                        decoded = if !piece.is_empty() {
+                            String::from_utf8_lossy(piece).into_owned()
+                        } else {
+                            " ".to_owned()
+                        };
+                    }
+                    let (text, hit) = stops.push(&decoded);
                     let open = deliver(split(&text), generated, &mut out);
                     if hit {
                         (finish, cut) = (Finish::Stop, true);
@@ -643,6 +734,20 @@ impl<'a> Engine<'a> {
         if !cut {
             // the decoder holds back only an unfinished character, e.g. one cut by the token limit; drop it
             deliver(split(&stops.finish()), generated, &mut out);
+        }
+        if request.ignore_eos
+            && generated > 0
+            && out.content.is_empty()
+            && out.reasoning.is_empty()
+        {
+            deliver(
+                Split {
+                    content: " ".to_owned(),
+                    ..Split::default()
+                },
+                generated,
+                &mut out,
+            );
         }
         if let Some(t) = think.as_mut() {
             let part = calls(t.finish(), &mut tools);

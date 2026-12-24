@@ -345,6 +345,7 @@ mod tests {
             max_tokens: Some(8),
             stop: Vec::new(),
             grammar: None,
+            ignore_eos: false,
         };
         assert_eq!(stats.start(1, &req, "hi".into(), 8), 0);
         assert!(stats.slots()[1].processing);

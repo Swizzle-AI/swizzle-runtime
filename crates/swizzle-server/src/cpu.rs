@@ -1,5 +1,6 @@
 //! Generation on the CPU with `swizzle-models`.
 
+use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Instant;
 
 use swizzle_models::speculative::{Decoder, Ensemble, Policy};
@@ -9,6 +10,10 @@ use swizzle_models::{Model, State};
 use crate::backend::{image_inputs, Backend, Job, PromptImage, Timings};
 use crate::drafter::{self, Source};
 use crate::sequence::{self, Run, Sequence, PREFILL_CHUNK, PREFILL_GRID};
+
+/// Alignment (in tokens) for pure-attention Warm Start prefix checkpoints.
+/// Multiple of [`PREFILL_GRID`] (32) and matches TraceBench's 64-token blocks.
+pub const WARM_ATTENTION_ALIGN: usize = 64;
 
 /// Runs a [`Model`] on the CPU with lossless speculative decoding: greedy
 /// requests produce exactly the plain greedy tokens, and sampled ones draw
@@ -23,7 +28,8 @@ pub struct CpuBackend<'a> {
     cached: Option<Sequence<State>>,
     /// The length `cached` had when it began to run ahead of a request.
     ahead: Option<usize>,
-    warm: Option<Warm<'a>>,
+    warm: Option<Arc<Mutex<Warm<'a>>>>,
+    warm_align: usize,
 }
 
 /// A prompt's state to keep in the warm cache once the reply is out.
@@ -42,6 +48,7 @@ impl<'a> CpuBackend<'a> {
             cached: None,
             ahead: None,
             warm: None,
+            warm_align: PREFILL_CHUNK,
         }
     }
 
@@ -61,8 +68,36 @@ impl<'a> CpuBackend<'a> {
     /// keeps each new prompt's state there. Warm starts resume where a cold
     /// prefill cuts its batches, so they give exactly its output.
     pub fn with_warm(mut self, warm: Warm<'a>) -> Self {
-        self.warm = Some(warm.aligned(PREFILL_CHUNK));
+        let align = if warm.grid().is_none() {
+            WARM_ATTENTION_ALIGN
+        } else {
+            PREFILL_CHUNK
+        };
+        let warm = warm.aligned(align).batched(PREFILL_CHUNK);
+        self.warm_align = warm.alignment();
+        self.warm = Some(Arc::new(Mutex::new(warm)));
         self
+    }
+
+    /// Attaches a shared [`Warm`] prefix cache across multiple concurrent CPU slots.
+    pub fn with_shared_warm(mut self, warm: Arc<Mutex<Warm<'a>>>) -> Self {
+        let align = {
+            let guard = warm.lock().unwrap_or_else(PoisonError::into_inner);
+            guard.alignment()
+        };
+        self.warm_align = align;
+        self.warm = Some(warm);
+        self
+    }
+
+    /// Configures a [`Warm`] cache with the right alignment and batch size for CPU slots.
+    pub fn prepare_warm(warm: Warm<'a>) -> Arc<Mutex<Warm<'a>>> {
+        let align = if warm.grid().is_none() {
+            WARM_ATTENTION_ALIGN
+        } else {
+            PREFILL_CHUNK
+        };
+        Arc::new(Mutex::new(warm.aligned(align).batched(PREFILL_CHUNK)))
     }
 
     /// The cached sequence when `prompt` extends it, else a new one, run up
@@ -81,17 +116,28 @@ impl<'a> CpuBackend<'a> {
         }
         self.decoder.reset(self.model);
         // The batches a cold prefill runs before its last one.
-        let head = &prompt[..(prompt.len() - 1) / PREFILL_CHUNK * PREFILL_CHUNK];
-        if let Some(mut seq) = self.cut_cached(head) {
+        let align = self.warm_align;
+        let head = &prompt[..(prompt.len() - 1) / align * align];
+        if let Some(mut seq) = self.cut_cached(prompt) {
             let reused = seq.tokens.len();
             self.extend(&mut seq, prompt, policy);
             return (seq, reused, None);
         }
-        let (mut seq, reused, keep) = match self.warm.as_mut().filter(|_| !head.is_empty()) {
-            Some(warm) => {
-                let p = warm.prefill(head);
+        let (mut seq, reused, keep) = match self.warm.as_ref().filter(|_| !head.is_empty()) {
+            Some(warm_lock) => {
+                let restored = {
+                    let mut warm = warm_lock.lock().unwrap_or_else(PoisonError::into_inner);
+                    warm.restore_for(self.model, head)
+                };
+                let (p, measured) = Warm::finish_prefill(self.model, restored, head);
                 let hit = p.hit;
-                let worth = p.hit < head.len() && warm.worth_keeping(self.model, head.len());
+                let worth = {
+                    let mut warm = warm_lock.lock().unwrap_or_else(PoisonError::into_inner);
+                    if let Some(rate) = measured {
+                        warm.record_rate(rate);
+                    }
+                    hit < head.len() && warm.worth_keeping(self.model, head.len())
+                };
                 let keep = worth.then(|| Keep {
                     tokens: head.to_vec(),
                     state: p.state.clone(),
@@ -160,21 +206,42 @@ impl<'a> CpuBackend<'a> {
         );
     }
 
-    /// The cached sequence cut back to the last batch edge it shares with
-    /// `head` that it returns to exactly, if that leaves any of it.
-    fn cut_cached(&mut self, head: &[u32]) -> Option<Sequence<State>> {
-        let mut seq = self.cached.take()?;
+    /// Longest aligned prefix of `prompt` that `seq` can truncate back to in place.
+    fn reusable_cached(&self, seq: &Sequence<State>, prompt: &[u32]) -> usize {
+        if seq.tokens.is_empty() || prompt.len() <= 1 {
+            return 0;
+        }
         let common = seq
             .tokens
             .iter()
-            .zip(head)
+            .zip(prompt)
             .take_while(|(a, b)| a == b)
-            .count();
-        let to = self
-            .model
-            .reach(&seq.state, common / PREFILL_CHUNK * PREFILL_CHUNK);
-        // only batch edges resume with the batches of a cold run
-        if to == 0 || !to.is_multiple_of(PREFILL_CHUNK) {
+            .count()
+            .min(prompt.len() - 1);
+        let in_place = self.model.truncates_in_place(seq.tokens.len());
+        let step = if in_place {
+            PREFILL_GRID
+        } else {
+            self.warm_align
+        };
+        let target = common / step * step;
+        if target == 0 {
+            return 0;
+        }
+        let to = self.model.reach(&seq.state, target);
+        if to == 0 || !to.is_multiple_of(step) {
+            0
+        } else {
+            to
+        }
+    }
+
+    /// The cached sequence cut back to the last aligned edge it shares with
+    /// `prompt` that it returns to exactly, if that leaves any of it.
+    fn cut_cached(&mut self, prompt: &[u32]) -> Option<Sequence<State>> {
+        let mut seq = self.cached.take()?;
+        let to = self.reusable_cached(&seq, prompt);
+        if to == 0 {
             return None;
         }
         self.model.truncate(&mut seq.state, to);
@@ -202,14 +269,18 @@ impl<'a> CpuBackend<'a> {
     /// Takes the sequence a request for `prompt` would start from when it
     /// cannot continue the cached one: the longest warm prefix, or none.
     fn restart(&mut self, prompt: &[u32]) -> bool {
-        let head = &prompt[..(prompt.len() - 1) / PREFILL_CHUNK * PREFILL_CHUNK];
+        let align = self.warm_align;
+        let head = &prompt[..(prompt.len() - 1) / align * align];
         if head.is_empty() {
             return false;
         }
         self.decoder.reset(self.model);
         self.cached = self.cut_cached(head).or_else(|| {
-            let (state, hit) = match self.warm.as_mut() {
-                Some(warm) => warm.resume_on(self.model, head),
+            let (state, hit) = match self.warm.as_ref() {
+                Some(warm_lock) => {
+                    let mut warm = warm_lock.lock().unwrap_or_else(PoisonError::into_inner);
+                    warm.resume_on(self.model, head)
+                }
                 None => (self.model.new_state(), 0),
             };
             Some(Sequence {
@@ -238,7 +309,11 @@ impl<'a> CpuBackend<'a> {
         if !follows && !self.restart(prompt) {
             return 0;
         }
-        let grid = self.warm.as_ref().and_then(Warm::grid);
+        let grid = self.warm.as_ref().and_then(|w| {
+            w.lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .grid()
+        });
         let seq = self.cached.as_mut().expect("a cached sequence");
         let base = match self.ahead {
             Some(base) => base,
@@ -310,9 +385,10 @@ impl<'a> Run<Model<'a>> for CpuBackend<'a> {
         let generated =
             sequence::decode(self.model, &mut self.decoder, policy, &mut seq, job, emit);
         let decode = start.elapsed();
-        if let (Some(warm), Some(k)) = (self.warm.as_mut(), keep) {
+        if let (Some(warm_lock), Some(k)) = (self.warm.as_ref(), keep) {
             // The state is kept in memory either way; a failed disk write
             // only means the next run starts colder.
+            let mut warm = warm_lock.lock().unwrap_or_else(PoisonError::into_inner);
             let _ = warm.insert(&k.tokens, &k.state, &k.logits);
         }
         // Placeholder tokens do not tell images apart, so a sequence with
@@ -343,10 +419,13 @@ impl Backend for CpuBackend<'_> {
     }
 
     fn reuses(&self, prompt: &[u32]) -> usize {
-        self.cached
-            .as_ref()
-            .filter(|s| s.continues(prompt))
-            .map_or(0, |s| s.tokens.len())
+        let Some(seq) = self.cached.as_ref().filter(|s| !s.tokens.is_empty()) else {
+            return 0;
+        };
+        if seq.continues(prompt) {
+            return seq.tokens.len();
+        }
+        self.reusable_cached(seq, prompt)
     }
 
     fn run_ahead(&mut self, prompt: &[u32]) -> usize {

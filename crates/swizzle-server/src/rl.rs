@@ -180,6 +180,7 @@ fn run_one_trajectory(
         max_tokens: req.max_tokens,
         stop: req.stop.clone(),
         grammar: None,
+        ignore_eos: false,
     };
 
     let log = req.return_logprobs.then(|| Logprobs::new(req.top_logprobs));

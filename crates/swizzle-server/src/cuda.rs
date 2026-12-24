@@ -1,7 +1,7 @@
 //! Generation on a CUDA GPU.
 
 use std::cell::Cell;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Instant;
 
 use swizzle_cuda::MAX_BATCH;
@@ -13,7 +13,7 @@ use swizzle_models::warm::{Runner, Warm};
 use swizzle_models::{LoadError, Model, State};
 
 use crate::backend::{image_inputs, Backend, Job, PromptImage, Timings};
-use crate::cpu::CpuBackend;
+use crate::cpu::{CpuBackend, WARM_ATTENTION_ALIGN};
 use crate::drafter::{self, Source};
 use crate::sequence::{self, Run, Sequence};
 
@@ -31,7 +31,8 @@ pub struct CudaBackend<'a> {
     cached: Option<Sequence<CudaState>>,
     /// The length `cached` had when it began to run ahead of a request.
     ahead: Option<usize>,
-    warm: Option<Warm<'a>>,
+    warm: Option<Arc<Mutex<Warm<'a>>>>,
+    warm_align: usize,
     cpu: CpuBackend<'a>,
     device: String,
     /// Most draft tokens per step when the device runs only this request.
@@ -108,6 +109,7 @@ impl<'a> CudaBackend<'a> {
             }),
             ahead: None,
             warm: None,
+            warm_align: PREFILL_BATCH,
             cpu: CpuBackend::new(model),
             model,
             device,
@@ -137,8 +139,36 @@ impl<'a> CudaBackend<'a> {
     /// starts resume where a cold prefill cuts its batches, so they give
     /// exactly its output.
     pub fn with_warm(mut self, warm: Warm<'a>) -> Self {
-        self.warm = Some(warm.aligned(PREFILL_BATCH));
+        let align = if warm.grid().is_none() {
+            WARM_ATTENTION_ALIGN
+        } else {
+            PREFILL_BATCH
+        };
+        let warm = warm.aligned(align).batched(PREFILL_BATCH);
+        self.warm_align = warm.alignment();
+        self.warm = Some(Arc::new(Mutex::new(warm)));
         self
+    }
+
+    /// Attaches a shared [`Warm`] prefix cache across multiple concurrent CUDA slots.
+    pub fn with_shared_warm(mut self, warm: Arc<Mutex<Warm<'a>>>) -> Self {
+        let align = {
+            let guard = warm.lock().unwrap_or_else(PoisonError::into_inner);
+            guard.alignment()
+        };
+        self.warm_align = align;
+        self.warm = Some(warm);
+        self
+    }
+
+    /// Configures a [`Warm`] cache with the right alignment and batch size for CUDA slots.
+    pub fn prepare_warm(warm: Warm<'a>) -> Arc<Mutex<Warm<'a>>> {
+        let align = if warm.grid().is_none() {
+            WARM_ATTENTION_ALIGN
+        } else {
+            PREFILL_BATCH
+        };
+        Arc::new(Mutex::new(warm.aligned(align).batched(PREFILL_BATCH)))
     }
 
     /// Another backend on the same device and weights, with a sequence and
@@ -166,7 +196,8 @@ impl<'a> CudaBackend<'a> {
                 state,
                 tokens: Vec::new(),
             }),
-            warm: None,
+            warm: self.warm.as_ref().map(Arc::clone),
+            warm_align: self.warm_align,
             cpu: match self.max_draft {
                 0 => CpuBackend::new(self.model).without_drafts(),
                 _ => CpuBackend::new(self.model),
@@ -182,8 +213,9 @@ impl<'a> CudaBackend<'a> {
         &self.device
     }
 
-    /// The cached sequence when `prompt` extends it, else a new one, run up
-    /// to the end of `prompt` with the token after it chosen; the number of
+    /// The cached sequence when `prompt` extends it (or shares a reusable
+    /// aligned prefix in VRAM), else a warm-started or fresh one, run up to
+    /// the end of `prompt` with the token after it chosen; the number of
     /// tokens reused; and the state to keep warm, if any.
     fn prefill(
         &mut self,
@@ -192,11 +224,12 @@ impl<'a> CudaBackend<'a> {
     ) -> (Sequence<CudaState>, usize, Option<Keep>) {
         self.rewind(prompt);
         // The batches a cold prefill runs before its last one.
-        let head = &prompt[..(prompt.len() - 1) / PREFILL_BATCH * PREFILL_BATCH];
+        let align = self.warm_align;
+        let head = &prompt[..(prompt.len() - 1) / align * align];
         // The empty sequence made at load time leaves warm starts their go.
         let warm = self.warm.is_some() && !head.is_empty();
         let fresh = |s: &Sequence<CudaState>| s.tokens.is_empty() && warm;
-        let old = match self.cached.take() {
+        let mut old = match self.cached.take() {
             Some(mut seq) if seq.continues(prompt) && !fresh(&seq) => {
                 let reused = seq.tokens.len();
                 self.extend(&mut seq, prompt, policy);
@@ -204,17 +237,54 @@ impl<'a> CudaBackend<'a> {
             }
             old => old,
         };
+        // O(1) in-VRAM KV prefix truncation: if the slot's hot GPU sequence
+        // already shares a grid-aligned prefix with `prompt` (e.g. multi-turn
+        // agent edits, template reformatting, or TraceBench turns), truncate
+        // in place on the device with zero PCIe transfer unless Warm Start
+        // holds a strictly longer cached prefix.
+        let warm_hit = if !head.is_empty() {
+            self.warm.as_ref().map_or(0, |w| {
+                w.lock()
+                    .unwrap_or_else(PoisonError::into_inner)
+                    .peek_hit(head)
+            })
+        } else {
+            0
+        };
+        if let Some(mut seq) = old.take() {
+            let hot_to = self.reusable_in_vram(&seq, prompt);
+            if hot_to > 0 && hot_to >= warm_hit {
+                let reached = device(self.gpu.truncate(self.model, &mut seq.state, hot_to));
+                if reached > 0 {
+                    seq.tokens.truncate(reached);
+                    self.decoder.reset(&*self.gpu);
+                    self.extend(&mut seq, prompt, policy);
+                    return (seq, reached, None);
+                }
+            }
+            old = Some(seq);
+        }
         self.decoder.reset(&*self.gpu);
-        let (mut seq, reused, keep) = match self.warm.as_mut().filter(|_| !head.is_empty()) {
-            Some(warm) => {
+        let (mut seq, reused, keep) = match self.warm.as_ref().filter(|_| !head.is_empty()) {
+            Some(warm_lock) => {
                 // The restored state takes the old sequence's buffers.
                 let runner = CudaRunner {
                     gpu: &self.gpu,
                     model: self.model,
                     spare: Cell::new(old.map(|s| s.state)),
                 };
-                let p = warm.prefill_on(&runner, head);
-                let worth = p.hit < head.len() && warm.worth_keeping(&runner, head.len());
+                let restored = {
+                    let mut warm = warm_lock.lock().unwrap_or_else(PoisonError::into_inner);
+                    warm.restore_for(&runner, head)
+                };
+                let (p, measured) = Warm::finish_prefill(&runner, restored, head);
+                let worth = {
+                    let mut warm = warm_lock.lock().unwrap_or_else(PoisonError::into_inner);
+                    if let Some(rate) = measured {
+                        warm.record_rate(rate);
+                    }
+                    p.hit < head.len() && warm.worth_keeping(&runner, head.len())
+                };
                 let keep = worth.then(|| Keep {
                     tokens: head.to_vec(),
                     state: device(self.gpu.host_state(self.model, &p.state)),
@@ -236,6 +306,37 @@ impl<'a> CudaBackend<'a> {
         };
         self.extend(&mut seq, prompt, policy);
         (seq, reused, keep)
+    }
+
+    /// Longest grid-aligned prefix of `prompt` that `seq` can truncate back to
+    /// in place on the GPU with zero PCIe transfer and bit-for-bit identical output.
+    fn reusable_in_vram(&self, seq: &Sequence<CudaState>, prompt: &[u32]) -> usize {
+        if seq.tokens.is_empty() || prompt.len() <= 1 {
+            return 0;
+        }
+        let common = seq
+            .tokens
+            .iter()
+            .zip(prompt)
+            .take_while(|(a, b)| a == b)
+            .count()
+            .min(prompt.len() - 1);
+        let in_place = self.model.truncates_in_place(seq.tokens.len());
+        let step = if in_place {
+            PREFILL_GRID
+        } else {
+            self.warm_align
+        };
+        let target = common / step * step;
+        if target == 0 {
+            return 0;
+        }
+        let to = self.gpu.reach(self.model, &seq.state, target);
+        if to > 0 && to.is_multiple_of(PREFILL_GRID) {
+            to
+        } else {
+            0
+        }
     }
 
     /// Runs the tokens of `prompt` after `seq`, which ends on the grid, as a
@@ -354,19 +455,21 @@ impl<'a> CudaBackend<'a> {
     /// Takes the sequence a request for `prompt` would start from when it
     /// cannot continue the cached one: the longest warm prefix, or none.
     fn restart(&mut self, prompt: &[u32]) -> bool {
-        let head = &prompt[..(prompt.len() - 1) / PREFILL_BATCH * PREFILL_BATCH];
+        let align = self.warm_align;
+        let head = &prompt[..(prompt.len() - 1) / align * align];
         if head.is_empty() {
             return false;
         }
         self.decoder.reset(&self.gpu);
         let old = self.cached.take().map(|s| s.state);
-        let (state, hit) = match self.warm.as_mut() {
-            Some(warm) => {
+        let (state, hit) = match self.warm.as_ref() {
+            Some(warm_lock) => {
                 let runner = CudaRunner {
                     gpu: &self.gpu,
                     model: self.model,
                     spare: Cell::new(old),
                 };
+                let mut warm = warm_lock.lock().unwrap_or_else(PoisonError::into_inner);
                 warm.resume_on(&runner, head)
             }
             None => (self.empty_state(old), 0),
@@ -393,7 +496,11 @@ impl<'a> CudaBackend<'a> {
         if !follows && !self.restart(prompt) {
             return 0;
         }
-        let grid = self.warm.as_ref().and_then(Warm::grid);
+        let grid = self.warm.as_ref().and_then(|w| {
+            w.lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .grid()
+        });
         let mut seq = self.cached.take().expect("a cached sequence");
         let base = match self.ahead {
             Some(base) => base,
@@ -450,9 +557,10 @@ impl<'a> Run<CudaModel<'a>> for CudaBackend<'a> {
             sequence::decode(&*self.gpu, &mut self.decoder, policy, &mut seq, job, emit);
         let decode = start.elapsed();
         self.settle(&mut seq, prompt.len());
-        if let (Some(warm), Some(k)) = (self.warm.as_mut(), keep) {
+        if let (Some(warm_lock), Some(k)) = (self.warm.as_ref(), keep) {
             // The state is kept in memory either way; a failed disk write
             // only means the next run starts colder.
+            let mut warm = warm_lock.lock().unwrap_or_else(PoisonError::into_inner);
             let _ = warm.insert(&k.tokens, &k.state, &k.logits);
         }
         // placeholder tokens do not tell images apart
@@ -487,10 +595,13 @@ impl Backend for CudaBackend<'_> {
     }
 
     fn reuses(&self, prompt: &[u32]) -> usize {
-        self.cached
-            .as_ref()
-            .filter(|s| s.continues(prompt) && !s.tokens.is_empty())
-            .map_or(0, |s| s.tokens.len())
+        let Some(seq) = self.cached.as_ref().filter(|s| !s.tokens.is_empty()) else {
+            return 0;
+        };
+        if seq.continues(prompt) {
+            return seq.tokens.len();
+        }
+        self.reusable_in_vram(seq, prompt)
     }
 
     fn run_ahead(&mut self, prompt: &[u32]) -> usize {

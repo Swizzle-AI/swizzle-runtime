@@ -552,6 +552,7 @@ impl GenArgs {
                 .filter(|&n| n > 0),
             stop: Vec::new(),
             grammar: None,
+            ignore_eos: false,
         }
     }
 }
@@ -999,13 +1000,16 @@ fn backend<'a>(
         return Ok(gpu);
     }
     let rad1 = !runtime.is_off(Tech::Rad1);
-    let new = || match rad1 {
-        true => CpuBackend::new(model),
-        false => CpuBackend::new(model).without_drafts(),
-    };
-    let cpu = match warm_cache(model, path, runtime, None) {
-        Some(w) => new().with_warm(w),
-        None => new(),
+    let warm = warm_cache(model, path, runtime, None).map(CpuBackend::prepare_warm);
+    let new = || {
+        let b = match rad1 {
+            true => CpuBackend::new(model),
+            false => CpuBackend::new(model).without_drafts(),
+        };
+        match &warm {
+            Some(w) => b.with_shared_warm(std::sync::Arc::clone(w)),
+            None => b,
+        }
     };
     let slots = parallel.unwrap_or_else(|| default_slots(model, context));
     // states grow as conversations do, so a context that cannot fit only fails much later
@@ -1017,8 +1021,9 @@ fn backend<'a>(
             free as f64 / (1u64 << 30) as f64
         );
     }
-    let mut backends: Vec<Box<dyn Backend + 'a>> = vec![Box::new(cpu)];
-    backends.extend((1..slots).map(|_| Box::new(new()) as Box<dyn Backend>));
+    let backends: Vec<Box<dyn Backend + 'a>> = (0..slots)
+        .map(|_| Box::new(new()) as Box<dyn Backend>)
+        .collect();
     Ok(((backends, CPU.into()), Device::Cpu))
 }
 
@@ -1042,6 +1047,10 @@ fn cuda_backend<'a>(
         Ok(gpu) => gpu,
         Err(e) => return Some(Err(e)),
     };
+    let gpu = match warm_cache(model, path, runtime, Some("cuda")) {
+        Some(w) => gpu.with_shared_warm(swizzle_server::CudaBackend::prepare_warm(w)),
+        None => gpu,
+    };
     let name = gpu.device().to_owned();
     let mut slots: Vec<Box<dyn Backend + 'a>> = Vec::new();
     for _ in 1..parallel.unwrap_or(MAX_DEFAULT_SLOTS) {
@@ -1054,10 +1063,6 @@ fn cuda_backend<'a>(
             Err(_) => break,
         }
     }
-    let gpu = match warm_cache(model, path, runtime, Some("cuda")) {
-        Some(w) => gpu.with_warm(w),
-        None => gpu,
-    };
     slots.insert(0, Box::new(gpu));
     Some(Ok((slots, name)))
 }

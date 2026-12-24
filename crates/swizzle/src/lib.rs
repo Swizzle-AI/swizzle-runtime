@@ -194,6 +194,7 @@ impl Model {
             max_tokens: None,
             stop: Vec::new(),
             grammar: None,
+            ignore_eos: false,
         }
     }
 

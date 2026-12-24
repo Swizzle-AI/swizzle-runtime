@@ -427,6 +427,7 @@ impl Receipt {
             max_tokens: s.max_tokens,
             stop: s.stop.clone(),
             grammar,
+            ignore_eos: false,
         })
     }
 

@@ -41,6 +41,7 @@ fn busy_request() -> Request {
 "
         .into()],
         grammar: None,
+        ignore_eos: false,
     }
 }
 
