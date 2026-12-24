@@ -123,6 +123,7 @@ case "$PRESET" in
   quick|multi-agent|agentic)
     python3 benchmark.py run \
       --preset "$PRESET" \
+      --context-limit "$CTX" \
       --routing parent \
       --endpoint "http://127.0.0.1:$PORT/v1/completions" \
       --model "$ALIAS" \
