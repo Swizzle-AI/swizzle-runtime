@@ -40,7 +40,7 @@ pub use cpu::CpuBackend;
 #[cfg(feature = "cuda")]
 pub use cuda::CudaBackend;
 pub use embeddings::Embeddings;
-pub use engine::{Completion, Engine, Finish, Prompt, Request, RequestError};
+pub use engine::{Completion, Engine, Finish, Prompt, Request, RequestError, SessionHint};
 pub use swizzle_models::speculative::{Logprobs, Sampler, Sampling, TokenLogprob};
 pub use model_info::ModelInfo;
 pub use receipt::{Receipt, Receipts};

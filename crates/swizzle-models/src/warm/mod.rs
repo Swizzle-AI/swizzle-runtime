@@ -184,8 +184,10 @@ pub struct Warm<'m> {
     model: &'m Model<'m>,
     model_id: u64,
     grid: Option<usize>,
-    /// Batches start at multiples of this, and so do warm starts.
+    /// Warm starts and prefix truncations align to multiples of this.
     align: usize,
+    /// Maximum tokens per forward pass in [`Warm::run`].
+    batch: usize,
     budget: usize,
     clock: u64,
     entries: Vec<Entry>,
@@ -198,6 +200,22 @@ pub struct Warm<'m> {
     load_rate: f64,
 }
 
+/// State restored from a [`Warm`] cache, ready to run any remaining prompt
+/// tokens without holding a lock on the cache.
+pub struct Restored<S = State> {
+    pub state: S,
+    /// Prompt tokens restored from the cache.
+    pub hit: usize,
+    /// Logits when `hit == prompt.len()`.
+    pub logits: Option<Vec<f32>>,
+    /// Branch point where `prompt` diverges from cached prefixes.
+    pub branch: usize,
+    grid: Option<usize>,
+    align: usize,
+    batch: usize,
+    rate: f64,
+}
+
 impl<'m> Warm<'m> {
     /// An empty cache for `model` holding up to `memory_bytes` of states.
     /// `model_id` must identify the model file and the code that runs it;
@@ -208,6 +226,7 @@ impl<'m> Warm<'m> {
             model_id,
             grid: grid(model),
             align: 1,
+            batch: usize::MAX,
             budget: memory_bytes,
             clock: 0,
             entries: Vec::new(),
@@ -232,8 +251,37 @@ impl<'m> Warm<'m> {
     /// including those whose results depend on where batches start.
     pub fn aligned(mut self, tokens: usize) -> Self {
         self.align = tokens.max(1);
+        self.batch = self.align;
         self.grid = self.grid.map(|g| g.next_multiple_of(self.align));
         self
+    }
+
+    /// Sets the maximum forward batch size independently of [`Warm::aligned`]
+    /// for pure-attention models (`grid.is_none()`), so checkpoints can align
+    /// at fine boundaries (e.g. 64 tokens) while forward passes still run full
+    /// `batch`-token GEMM chunks (e.g. 256 or 512 tokens).
+    pub fn batched(mut self, tokens: usize) -> Self {
+        if self.grid.is_none() {
+            self.batch = tokens.max(self.align);
+        }
+        self
+    }
+
+    /// The alignment (in tokens) used for warm prefix checkpoints.
+    pub fn alignment(&self) -> usize {
+        self.align
+    }
+
+    /// Best in-memory prefix hit for `prompt` without mutating or touching disk.
+    pub fn peek_hit(&self, prompt: &[u32]) -> usize {
+        if prompt.is_empty() {
+            return 0;
+        }
+        self.entries
+            .iter()
+            .map(|e| e.meta.hit(prompt, self.align))
+            .max()
+            .unwrap_or(0)
     }
 
     /// Bytes of states held in memory.
@@ -258,12 +306,11 @@ impl<'m> Warm<'m> {
         self.prefill_on(model, prompt)
     }
 
-    /// [`Warm::prefill`] with the uncached tokens run by `runner`, whose
-    /// states must give the same results as the ones cached here, which
-    /// is what [`device_id`] keeps apart.
-    pub fn prefill_on<R: Runner>(&mut self, runner: &R, prompt: &[u32]) -> Prefill<R::State> {
+    /// Restores the best matching prefix for `prompt` on `runner` without
+    /// running the remaining tokens yet, so shared caches can drop their lock
+    /// before executing the forward pass with [`Warm::finish_prefill`].
+    pub fn restore_for<R: Runner>(&mut self, runner: &R, prompt: &[u32]) -> Restored<R::State> {
         assert!(!prompt.is_empty(), "empty prompt");
-        let start = Instant::now();
         let disk = self
             .disk
             .iter()
@@ -278,27 +325,74 @@ impl<'m> Warm<'m> {
             .unwrap_or(0)
             / self.align
             * self.align;
-        let (mut state, hit, cached, rate) = self.restore(runner, prompt);
-        let logits = match cached {
-            Some(logits) => logits,
+        let (state, hit, logits, rate) = self.restore(runner, prompt);
+        Restored {
+            state,
+            hit,
+            logits,
+            branch,
+            grid: self.grid,
+            align: self.align,
+            batch: self.batch,
+            rate,
+        }
+    }
+
+    /// Runs the uncached suffix of a [`Restored`] state without requiring
+    /// access to [`Warm`]. Returns `(Prefill, Option<measured_secs_per_token>)`.
+    pub fn finish_prefill<R: Runner>(
+        runner: &R,
+        mut restored: Restored<R::State>,
+        prompt: &[u32],
+    ) -> (Prefill<R::State>, Option<f64>) {
+        let start = Instant::now();
+        let hit = restored.hit;
+        let (logits, measured_rate) = match restored.logits {
+            Some(logits) => (logits, None),
             None => {
                 let run = Instant::now();
-                if hit > 0 && self.grid.is_some() {
+                if hit > 0 && restored.grid.is_some() {
                     // Lets the entry this one grows from be dropped as covered.
-                    runner.mark(&mut state);
+                    runner.mark(&mut restored.state);
                 }
-                let logits = self.run(runner, &mut state, &prompt[hit..], branch);
-                self.rate = run.elapsed().as_secs_f64() / (prompt.len() - hit) as f64;
-                logits
+                let logits = run_batches(
+                    runner,
+                    &mut restored.state,
+                    &prompt[hit..],
+                    restored.branch,
+                    restored.grid,
+                    restored.align,
+                    restored.batch,
+                );
+                let measured = run.elapsed().as_secs_f64() / (prompt.len() - hit) as f64;
+                (logits, Some(measured))
             }
         };
-        Prefill {
-            state,
+        let prefill = Prefill {
+            state: restored.state,
             logits,
             hit,
             elapsed: start.elapsed(),
-            saved: Duration::from_secs_f64(rate * hit as f64),
+            saved: Duration::from_secs_f64(restored.rate * hit as f64),
+        };
+        (prefill, measured_rate)
+    }
+
+    /// Records the measured prefill seconds-per-token from [`Warm::finish_prefill`].
+    pub fn record_rate(&mut self, secs_per_token: f64) {
+        self.rate = secs_per_token;
+    }
+
+    /// [`Warm::prefill`] with the uncached tokens run by `runner`, whose
+    /// states must give the same results as the ones cached here, which
+    /// is what [`device_id`] keeps apart.
+    pub fn prefill_on<R: Runner>(&mut self, runner: &R, prompt: &[u32]) -> Prefill<R::State> {
+        let restored = self.restore_for(runner, prompt);
+        let (prefill, measured) = Self::finish_prefill(runner, restored, prompt);
+        if let Some(rate) = measured {
+            self.record_rate(rate);
         }
+        prefill
     }
 
     /// The state after the longest prefix of `prompt` the cache returns to
@@ -456,40 +550,50 @@ impl<'m> Warm<'m> {
         memory.map(|(i, hit, _)| (i, hit))
     }
 
-    /// Runs `tokens` in batches that end on the grid, at length `branch`
-    /// and at multiples of the alignment, marking the state on the grid and
-    /// at `branch`, and returns the logits after the last token. Models whose
-    /// caches cut back anywhere need no marks.
-    fn run<R: Runner>(
-        &self,
-        runner: &R,
-        state: &mut R::State,
-        tokens: &[u32],
-        branch: usize,
-    ) -> Vec<f32> {
-        let next = |len: usize, step: usize| len + step - len % step;
-        let mut logits = Vec::new();
-        let mut rest = tokens;
-        while !rest.is_empty() {
-            let len = runner.len(state);
-            let mark = self.grid.map(|g| match next(len, g) {
-                on_grid if branch > len => on_grid.min(branch),
-                on_grid => on_grid,
-            });
-            let cut = match self.align {
+}
+
+/// Runs `tokens` in batches that end on the grid, at length `branch`
+/// and at multiples of the alignment (up to `batch` tokens per pass for
+/// pure-attention models where `grid` is `None`), marking the state on the
+/// grid and at `branch`, and returns the logits after the last token.
+fn run_batches<R: Runner>(
+    runner: &R,
+    state: &mut R::State,
+    tokens: &[u32],
+    branch: usize,
+    grid: Option<usize>,
+    align: usize,
+    batch: usize,
+) -> Vec<f32> {
+    let next = |len: usize, step: usize| len + step - len % step;
+    let mut logits = Vec::new();
+    let mut rest = tokens;
+    while !rest.is_empty() {
+        let len = runner.len(state);
+        let mark = grid.map(|g| match next(len, g) {
+            on_grid if branch > len => on_grid.min(branch),
+            on_grid => on_grid,
+        });
+        let cut = if grid.is_some() {
+            match align {
                 1 => usize::MAX,
                 align => next(len, align),
-            };
-            let stop = mark.unwrap_or(usize::MAX).min(cut);
-            let (batch, tail) = rest.split_at((stop - len).min(rest.len()));
-            logits = runner.forward(state, batch);
-            if Some(runner.len(state)) == mark {
-                runner.mark(state);
             }
-            rest = tail;
+        } else {
+            match batch {
+                usize::MAX => usize::MAX,
+                b => len.saturating_add(b),
+            }
+        };
+        let stop = mark.unwrap_or(usize::MAX).min(cut);
+        let (chunk, tail) = rest.split_at((stop - len).min(rest.len()));
+        logits = runner.forward(state, chunk);
+        if Some(runner.len(state)) == mark {
+            runner.mark(state);
         }
-        logits
+        rest = tail;
     }
+    logits
 }
 
 /// Mark spacing for `model`: none if every layer cuts back in place,

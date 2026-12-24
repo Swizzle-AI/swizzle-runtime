@@ -597,16 +597,19 @@ impl Model<'_> {
         });
     }
 
+    /// Whether every layer can truncate in place from `len` tokens without marks.
+    pub fn truncates_in_place(&self, len: usize) -> bool {
+        self.layers
+            .iter()
+            .all(|l| l.mixer.truncates_in_place(len))
+    }
+
     /// The longest length up to `len` that [`Model::truncate`] returns
     /// `state` to: `len` itself when every layer cuts back in place,
     /// otherwise the latest mark at or before it, or zero.
     pub fn reach(&self, state: &State, len: usize) -> usize {
         let len = len.min(state.pos);
-        let in_place = self
-            .layers
-            .iter()
-            .all(|l| l.mixer.truncates_in_place(state.pos));
-        if len == state.pos || in_place {
+        if len == state.pos || self.truncates_in_place(state.pos) {
             return len;
         }
         state

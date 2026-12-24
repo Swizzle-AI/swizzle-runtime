@@ -224,6 +224,22 @@ impl CudaModel<'_> {
             .try_for_each(|s| clear_layer(s, stream))
     }
 
+    /// Longest prefix of at most `len` tokens that [`CudaModel::truncate`] can
+    /// reach on `state` without recomputing.
+    pub fn reach(&self, model: &Model, state: &CudaState, len: usize) -> usize {
+        let len = len.min(state.pos);
+        if len == state.pos || model.truncates_in_place(state.pos) {
+            return len;
+        }
+        state
+            .marks
+            .iter()
+            .map(|m| m.pos)
+            .filter(|&p| p <= len)
+            .max()
+            .unwrap_or(0)
+    }
+
     /// Cuts `state` back to `len` tokens on the device as [`Model::truncate`]
     /// cuts a host state: to the length [`Model::reach`] gives, the layers
     /// that cannot cut back in place restored from the mark there. Returns
@@ -235,21 +251,7 @@ impl CudaModel<'_> {
         len: usize,
     ) -> swizzle_cuda::Result<usize> {
         assert!(state.checkpoint.is_none(), "truncate inside a checkpoint");
-        let len = len.min(state.pos);
-        let in_place = model
-            .layers
-            .iter()
-            .all(|l| l.mixer.truncates_in_place(state.pos));
-        let to = match len == state.pos || in_place {
-            true => len,
-            false => state
-                .marks
-                .iter()
-                .map(|m| m.pos)
-                .filter(|&p| p <= len)
-                .max()
-                .unwrap_or(0),
-        };
+        let to = self.reach(model, state, len);
         if to == state.pos {
             return Ok(to);
         }

@@ -5,7 +5,6 @@
 use std::io::Write;
 use std::time::Duration;
 
-use swizzle_tokenizer::Tokenizer;
 use serde::de::DeserializeOwned;
 use serde::Deserialize;
 use serde_json::{json, Map, Value};
@@ -47,7 +46,7 @@ pub fn route(
                 expect(head, "POST").and_then(|_| completion(engine, parse(body)?, out))
             }
             "/tokenize" => expect(head, "POST")
-                .and_then(|_| send_json(out, &tokenize(engine.tokenizer(), parse(body)?))),
+                .and_then(|_| tokenize(engine, parse(body)?).and_then(|v| send_json(out, &v))),
             "/detokenize" => expect(head, "POST").and_then(|_| {
                 let req: Detokenize = parse(body)?;
                 send_json(
@@ -125,7 +124,16 @@ struct Embed {
 
 #[derive(Deserialize)]
 struct Tokenize {
-    content: String,
+    /// llama-server text field.
+    content: Option<String>,
+    /// vLLM / OpenAI-style text field.
+    prompt: Option<String>,
+    /// vLLM / TraceBench chat messages field.
+    messages: Option<Vec<Value>>,
+    #[serde(default)]
+    tools: Option<Vec<Value>>,
+    #[serde(default)]
+    chat_template_kwargs: Option<Map<String, Value>>,
     #[serde(default)]
     add_special: bool,
     #[serde(default = "yes")]
@@ -138,15 +146,36 @@ fn yes() -> bool {
     true
 }
 
-fn tokenize(t: &Tokenizer, req: Tokenize) -> Value {
-    let mut ids = t.encode(&req.content, req.parse_special);
-    if !req.add_special {
-        // encoding nothing yields exactly the tokens added around any text
-        let added = t.encode("", false);
-        let lead = usize::from(t.bos().is_some() && added.first() == t.bos().as_ref());
-        ids.drain(..lead.min(ids.len()));
-        ids.truncate(ids.len().saturating_sub(added.len() - lead));
-    }
+fn tokenize(engine: &Engine, req: Tokenize) -> Result<Value, ApiError> {
+    let t = engine.tokenizer();
+    let ids = if let Some(messages) = &req.messages {
+        api::validate_messages(messages)?;
+        let mut options = req.chat_template_kwargs.clone().unwrap_or_default();
+        if let Some(tools) = &req.tools {
+            if !tools.is_empty() {
+                options.insert("tools".into(), Value::from(tools.clone()));
+            }
+        }
+        let prompt = engine
+            .chat_prompt(messages, &options)
+            .map_err(|e| ApiError::invalid(e.0))?;
+        engine.encode_prompt(&prompt.text)
+    } else if let Some(text) = req.content.as_deref().or(req.prompt.as_deref()) {
+        let mut ids = t.encode(text, req.parse_special);
+        if !req.add_special && req.content.is_some() {
+            // encoding nothing yields exactly the tokens added around any text
+            let added = t.encode("", false);
+            let lead = usize::from(t.bos().is_some() && added.first() == t.bos().as_ref());
+            ids.drain(..lead.min(ids.len()));
+            ids.truncate(ids.len().saturating_sub(added.len() - lead));
+        }
+        ids
+    } else {
+        return Err(ApiError::invalid(
+            "tokenize requires content, prompt, or messages",
+        ));
+    };
+    let count = ids.len();
     let tokens: Vec<Value> = if req.with_pieces {
         ids.iter()
             .map(|&id| {
@@ -161,7 +190,11 @@ fn tokenize(t: &Tokenizer, req: Tokenize) -> Value {
     } else {
         ids.iter().map(|&id| id.into()).collect()
     };
-    json!({ "tokens": tokens })
+    Ok(json!({
+        "count": count,
+        "max_model_len": engine.context_length(),
+        "tokens": tokens,
+    }))
 }
 
 /// The prompt of a `/completion` request: text, a list of one text, or

@@ -12,7 +12,7 @@ use serde_json::{json, Map, Value};
 
 use crate::api::{self, ApiError, ChatRequest, Common, CompletionRequest, Meta};
 use crate::embeddings::{self, Embeddings};
-use crate::engine::{Completion, Engine, Prompt, Request, RequestError};
+use crate::engine::{Completion, Engine, Prompt, Request, RequestError, SessionHint};
 use crate::http::{self, Head, ReadError, Status};
 use crate::text::Split;
 use crate::Logprobs;
@@ -23,7 +23,7 @@ const READ_TIMEOUT: Duration = Duration::from_secs(30);
 /// Time one write may block on a client that stopped reading.
 const WRITE_TIMEOUT: Duration = Duration::from_secs(60);
 /// Connections served at once, including those waiting for the model.
-const MAX_CONNECTIONS: usize = 64;
+const MAX_CONNECTIONS: usize = 512;
 
 /// How the server answers, beyond the model it serves.
 #[derive(Clone, Debug, Default)]
@@ -270,6 +270,7 @@ pub(crate) fn models(name: &str, context_length: usize) -> Value {
         "created": now(),
         "owned_by": "swizzle-runtime",
         "context_length": context_length,
+        "max_model_len": context_length,
     }]})
 }
 
@@ -291,12 +292,15 @@ pub(crate) fn parse<T: DeserializeOwned>(head: &Head, body: &[u8]) -> Result<T, 
     serde_json::from_slice(body).map_err(|e| ApiError::invalid(format!("invalid JSON: {e}")))
 }
 
-/// W3C Distributed Trace Context (`traceparent`) and enterprise audit request IDs.
+/// W3C Distributed Trace Context (`traceparent`), enterprise audit request IDs,
+/// and multi-agent session routing hints (`X-Session-ID`, `X-Parent-Session-ID`).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct TraceContext {
     pub traceparent: Option<String>,
     pub trace_id: Option<String>,
     pub request_id: Option<String>,
+    pub session_id: Option<String>,
+    pub parent_session_id: Option<String>,
 }
 
 impl TraceContext {
@@ -321,10 +325,29 @@ impl TraceContext {
             .map(str::trim)
             .filter(|s| !s.is_empty())
             .map(str::to_owned);
+        let session_id = head
+            .header("x-session-id")
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(str::to_owned);
+        let parent_session_id = head
+            .header("x-parent-session-id")
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(str::to_owned);
         TraceContext {
             traceparent,
             trace_id,
             request_id,
+            session_id,
+            parent_session_id,
+        }
+    }
+
+    pub fn session_hint(&self) -> SessionHint<'_> {
+        SessionHint {
+            session_id: self.session_id.as_deref(),
+            parent_session_id: self.parent_session_id.as_deref(),
         }
     }
 
@@ -393,8 +416,16 @@ fn chat(
         model: engine.name(),
     };
     if !req.common.stream() {
+        let prompt_ids = engine.encode_prompt(&prompt.text);
         let c = engine
-            .complete_with_logprobs(&prompt, &request, log.as_ref(), &mut |_, _| true)
+            .complete_tokens_routed(
+                prompt_ids,
+                &prompt,
+                &request,
+                trace.session_hint(),
+                log.as_ref(),
+                &mut |_, _| true,
+            )
             .map_err(invalid)?;
         let ids = call_ids(&c);
         let mut body = api::chat_response(&meta, &c, &ids);
@@ -416,6 +447,9 @@ fn chat(
         return send_json_with_headers(out, &body, &headers);
     }
 
+    let continuous_usage = req.common.continuous_usage_stats();
+    let prompt_ids = engine.encode_prompt(&prompt.text);
+    let prompt_tokens = prompt_ids.len();
     let first = api::chat_chunk(
         &meta,
         Some(json!({"role": "assistant", "content": ""})),
@@ -429,7 +463,13 @@ fn chat(
     let mut events = Events::with_headers(out, Some(first), sse_headers);
     let mut sent = 0;
     let c = engine
-        .complete_with_logprobs(&prompt, &request, log.as_ref(), &mut |part, generated| {
+        .complete_tokens_routed(
+            prompt_ids,
+            &prompt,
+            &request,
+            trace.session_hint(),
+            log.as_ref(),
+            &mut |part, generated| {
             let mut lp = log.as_ref().map(|log| {
                 let tokens = log.range(sent, generated);
                 sent += tokens.len();
@@ -446,6 +486,9 @@ fn chat(
                     if let Some(lp) = lp.take() {
                         chunk["choices"][0]["logprobs"] = lp;
                     }
+                    if continuous_usage && prompt.images.is_empty() {
+                        chunk["usage"] = api::stream_usage(prompt_tokens, generated, None);
+                    }
                     ok &= events.send(&chunk);
                 }
             }
@@ -454,13 +497,20 @@ fn chat(
         .map_err(invalid)?;
     if !c.tool_calls.is_empty() {
         let calls = api::tool_calls(&c.tool_calls, &call_ids(&c), true);
-        events.send(&api::chat_chunk(
-            &meta,
-            Some(json!({"tool_calls": calls})),
-            None,
-        ));
+        let mut chunk = api::chat_chunk(&meta, Some(json!({"tool_calls": calls})), None);
+        if continuous_usage {
+            chunk["usage"] = api::stream_usage(c.prompt_tokens, c.completion_tokens, None);
+        }
+        events.send(&chunk);
     }
     let mut last = api::chat_chunk(&meta, Some(json!({})), Some(c.finish.as_str()));
+    if continuous_usage {
+        last["usage"] = api::stream_usage(
+            c.prompt_tokens,
+            c.completion_tokens,
+            Some(c.timings.cached_tokens),
+        );
+    }
     add_receipt(&mut last, engine, &req.common, input(), &request, &c, trace)?;
     events.send(&last);
     let usage = req.common.include_usage().then(|| {
@@ -498,13 +548,25 @@ fn completion(
     let log = req.common.logprobs()?.map(Logprobs::new);
     let piece = |id| engine.tokenizer().piece(id);
     let mut offset = 0;
-    let prompt = Prompt::raw(api::completion_prompt(&req.prompt)?);
+    let (prompt, prompt_ids) = match api::parse_completion_prompt(&req.prompt)? {
+        api::CompletionPrompt::Text(text) => (Prompt::raw(text), engine.encode_prompt(text)),
+        api::CompletionPrompt::Tokens(ids) => {
+            let vocab = engine.tokenizer().vocab_size() as u32;
+            if let Some(&bad) = ids.iter().find(|&&id| id >= vocab) {
+                return Err(ApiError::invalid(format!(
+                    "prompt token id {bad} is out of vocabulary range (vocab_size={vocab})"
+                )));
+            }
+            (Prompt::raw(""), ids)
+        }
+    };
+    let prompt_tokens = prompt_ids.len();
     prepare_receipt(engine, &req.common, &mut request, &prompt)?;
     let pred_tokens = match req.common.prediction_text()? {
         Some(pred) => engine.seed_prediction(&pred),
         None => 0,
     };
-    let input = || Value::from(prompt.text.as_str());
+    let input = || req.prompt.clone();
     let id = new_id("cmpl");
     let meta = Meta {
         id: &id,
@@ -513,7 +575,14 @@ fn completion(
     };
     if !req.common.stream() {
         let c = engine
-            .complete_with_logprobs(&prompt, &request, log.as_ref(), &mut |_, _| true)
+            .complete_tokens_routed(
+                prompt_ids,
+                &prompt,
+                &request,
+                trace.session_hint(),
+                log.as_ref(),
+                &mut |_, _| true,
+            )
             .map_err(invalid)?;
         let mut body = api::completion_response(&meta, &c);
         if let Some(log) = &log {
@@ -535,6 +604,7 @@ fn completion(
         return send_json_with_headers(out, &body, &headers);
     }
 
+    let continuous_usage = req.common.continuous_usage_stats();
     let mut sse_headers = vec![("X-Swizzle-Backend", engine.backend_name().to_owned())];
     trace.append_headers(&mut sse_headers);
     if pred_tokens > 0 {
@@ -543,9 +613,11 @@ fn completion(
     let mut events = Events::with_headers(out, None, sse_headers);
     let mut sent = 0;
     let c = engine
-        .complete_with_logprobs(
+        .complete_tokens_routed(
+            prompt_ids,
             &prompt,
             &request,
+            trace.session_hint(),
             log.as_ref(),
             &mut |part: &Split, generated| {
                 let mut chunk = api::completion_chunk(&meta, Some(&part.content), None);
@@ -555,11 +627,21 @@ fn completion(
                     chunk["choices"][0]["logprobs"] =
                         logprobs::completion(&tokens, piece, &mut offset);
                 }
+                if continuous_usage {
+                    chunk["usage"] = api::stream_usage(prompt_tokens, generated, None);
+                }
                 events.send(&chunk)
             },
         )
         .map_err(invalid)?;
     let mut last = api::completion_chunk(&meta, Some(""), Some(c.finish.as_str()));
+    if continuous_usage {
+        last["usage"] = api::stream_usage(
+            c.prompt_tokens,
+            c.completion_tokens,
+            Some(c.timings.cached_tokens),
+        );
+    }
     add_receipt(&mut last, engine, &req.common, input(), &request, &c, trace)?;
     events.send(&last);
     let usage = req.common.include_usage().then(|| {
@@ -864,13 +946,14 @@ mod tests {
         assert_eq!(entry["object"], "model");
         assert_eq!(entry["owned_by"], "swizzle-runtime");
         assert_eq!(entry["context_length"], 32768);
+        assert_eq!(entry["max_model_len"], 32768);
         assert!(entry["created"].as_u64().is_some());
     }
 
     #[test]
     fn parses_w3c_traceparent_and_appends_audit_headers() {
         let h = head(
-            "POST /v1/chat/completions HTTP/1.1\r\ntraceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01\r\nX-Request-Id: req-99",
+            "POST /v1/chat/completions HTTP/1.1\r\ntraceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01\r\nX-Request-Id: req-99\r\nX-Session-ID: sess-child\r\nX-Parent-Session-ID: sess-parent",
         );
         let trace = TraceContext::from_head(&h);
         assert_eq!(
@@ -878,6 +961,10 @@ mod tests {
             Some("4bf92f3577b34da6a3ce929d0e0e4736")
         );
         assert_eq!(trace.request_id.as_deref(), Some("req-99"));
+        assert_eq!(trace.session_id.as_deref(), Some("sess-child"));
+        assert_eq!(trace.parent_session_id.as_deref(), Some("sess-parent"));
+        assert_eq!(trace.session_hint().session_id, Some("sess-child"));
+        assert_eq!(trace.session_hint().parent_session_id, Some("sess-parent"));
         let mut headers = Vec::new();
         trace.append_headers(&mut headers);
         assert!(headers

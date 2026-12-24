@@ -159,11 +159,14 @@ pub struct Common {
     /// OpenAI Predicted Outputs (`prediction: {"type": "content", "content": "..."}`)
     /// for 5x+ RAD-1 speculative code-edit acceleration.
     prediction: Option<Value>,
+    /// Ignore EOS / end-of-turn stop tokens and generate until `max_tokens` (or context full).
+    ignore_eos: Option<bool>,
 }
 
 #[derive(Debug, Default, Deserialize)]
 struct StreamOptions {
     include_usage: Option<bool>,
+    continuous_usage_stats: Option<bool>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -182,6 +185,13 @@ impl Common {
         self.stream_options
             .as_ref()
             .and_then(|o| o.include_usage)
+            .unwrap_or(false)
+    }
+
+    pub fn continuous_usage_stats(&self) -> bool {
+        self.stream_options
+            .as_ref()
+            .and_then(|o| o.continuous_usage_stats)
             .unwrap_or(false)
     }
 
@@ -298,6 +308,7 @@ impl Common {
             max_tokens,
             stop,
             grammar: self.grammar()?,
+            ignore_eos: self.ignore_eos.unwrap_or(false),
         })
     }
 
@@ -480,6 +491,44 @@ pub fn images(messages: &[Value]) -> Result<Vec<Vec<u8>>, ApiError> {
         .collect()
 }
 
+/// A parsed `/v1/completions` prompt: either text or raw token IDs.
+#[derive(Debug, PartialEq, Eq)]
+pub enum CompletionPrompt<'a> {
+    Text(&'a str),
+    Tokens(Vec<u32>),
+}
+
+/// The prompt of a completion request: a string, a list of one string,
+/// or a non-empty list of token IDs (as sent by vLLM/SGLang/TraceBench).
+pub fn parse_completion_prompt(prompt: &Value) -> Result<CompletionPrompt<'_>, ApiError> {
+    match prompt {
+        Value::String(s) => Ok(CompletionPrompt::Text(s)),
+        Value::Array(items) => match &items[..] {
+            [Value::String(s)] => Ok(CompletionPrompt::Text(s)),
+            [] => Err(ApiError::invalid("prompt must not be empty")),
+            _ if items.iter().all(Value::is_u64) => {
+                let ids = items
+                    .iter()
+                    .map(|v| {
+                        v.as_u64()
+                            .and_then(|n| u32::try_from(n).ok())
+                            .ok_or_else(|| {
+                                ApiError::invalid("prompt token ids must fit in u32")
+                            })
+                    })
+                    .collect::<Result<Vec<u32>, _>>()?;
+                Ok(CompletionPrompt::Tokens(ids))
+            }
+            _ => Err(ApiError::invalid(
+                "prompt must be a string, a list of one string, or a list of token ids",
+            )),
+        },
+        _ => Err(ApiError::invalid(
+            "prompt must be a string or a list of token ids",
+        )),
+    }
+}
+
 /// The prompt of a completion request: a string or a list of one string.
 pub fn completion_prompt(prompt: &Value) -> Result<&str, ApiError> {
     match prompt {
@@ -508,6 +557,23 @@ pub fn usage(c: &Completion) -> Value {
         "total_tokens": c.prompt_tokens + c.completion_tokens,
         "prompt_tokens_details": {"cached_tokens": c.timings.cached_tokens},
     })
+}
+
+/// Cumulative usage object for `stream_options.continuous_usage_stats`.
+pub fn stream_usage(
+    prompt_tokens: usize,
+    completion_tokens: usize,
+    cached_tokens: Option<usize>,
+) -> Value {
+    let mut u = json!({
+        "prompt_tokens": prompt_tokens,
+        "completion_tokens": completion_tokens,
+        "total_tokens": prompt_tokens + completion_tokens,
+    });
+    if let Some(cached) = cached_tokens {
+        u["prompt_tokens_details"] = json!({"cached_tokens": cached});
+    }
+    u
 }
 
 /// The `tool_calls` of a message, or of a stream's delta, which also
@@ -719,6 +785,55 @@ mod tests {
         assert_eq!(completion_prompt(&json!(["x"])).unwrap(), "x");
         assert!(completion_prompt(&json!(["x", "y"])).is_err());
         assert!(completion_prompt(&json!([1, 2])).is_err());
+
+        assert_eq!(
+            parse_completion_prompt(&json!("x")).unwrap(),
+            CompletionPrompt::Text("x")
+        );
+        assert_eq!(
+            parse_completion_prompt(&json!(["x"])).unwrap(),
+            CompletionPrompt::Text("x")
+        );
+        assert_eq!(
+            parse_completion_prompt(&json!([1000, 2048, 29999])).unwrap(),
+            CompletionPrompt::Tokens(vec![1000, 2048, 29999])
+        );
+        assert!(parse_completion_prompt(&json!([])).is_err());
+        assert!(parse_completion_prompt(&json!([-1, 2])).is_err());
+        assert!(parse_completion_prompt(&json!([1, "x"])).is_err());
+    }
+
+    #[test]
+    fn tracebench_completion_fields_parse() {
+        let req: CompletionRequest = serde_json::from_value(json!({
+            "model": "qwen",
+            "prompt": [1024, 2048, 4096],
+            "max_tokens": 32,
+            "temperature": 0,
+            "ignore_eos": true,
+            "stream": true,
+            "stream_options": {
+                "include_usage": true,
+                "continuous_usage_stats": true
+            }
+        }))
+        .unwrap();
+        assert!(req.common.stream());
+        assert!(req.common.include_usage());
+        assert!(req.common.continuous_usage_stats());
+        let parsed = req.common.request(&Sampling::default()).unwrap();
+        assert!(parsed.ignore_eos);
+        assert_eq!(parsed.max_tokens, Some(32));
+        assert_eq!(parsed.sampling.temperature, 0.0);
+        assert_eq!(
+            parse_completion_prompt(&req.prompt).unwrap(),
+            CompletionPrompt::Tokens(vec![1024, 2048, 4096])
+        );
+        let u = stream_usage(128, 16, Some(64));
+        assert_eq!(u["prompt_tokens"], 128);
+        assert_eq!(u["completion_tokens"], 16);
+        assert_eq!(u["total_tokens"], 144);
+        assert_eq!(u["prompt_tokens_details"]["cached_tokens"], 64);
     }
 
     #[test]

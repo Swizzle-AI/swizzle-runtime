@@ -49,6 +49,7 @@ fn request(i: usize) -> Request {
         max_tokens: Some(40),
         stop: Vec::new(),
         grammar: None,
+        ignore_eos: false,
     }
 }
 

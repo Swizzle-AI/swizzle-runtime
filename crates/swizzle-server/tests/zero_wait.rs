@@ -29,6 +29,7 @@ fn second_turn(engine: &Engine, ahead: bool) -> Completion {
         max_tokens: Some(24),
         stop: Vec::new(),
         grammar: None,
+        ignore_eos: false,
     };
     let options = Map::new();
     let complete = |messages: &[Value]| {
